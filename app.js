@@ -130,6 +130,66 @@ app.get("/data", (req, res) => {
   });
 });
 
+//Get latest 10 from database
+app.get("/data/latest", (req, res) => {
+  const query = "SELECT * FROM measurements ORDER BY id DESC LIMIT 10";
+  db.query(query, (err, results) => {
+    if (err) {
+      console.error("Blad podczas pobierania danych:", err);
+      return res.status(500).send("Blad serwera!");
+    }
+
+    // Generate HTML table
+    let html = `
+      <html>
+        <head>
+          <title>Latest Measurements</title>
+        </head>
+        <body>
+          <h1>Latest 10 Measurements</h1>
+          <table border="1">
+            <tr>
+              <th>ID</th>
+              <th>Temperature</th>
+              <th>Humidity</th>
+              <th>Timestamp</th>
+            </tr>
+    `;
+
+    results.forEach((row) => {
+      // Formatowanie daty i czasu
+      const formattedTimestamp = new Date(row.timestamp).toLocaleString(
+        "pl-PL",
+        {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }
+      );
+
+      html += `
+        <tr>
+          <td>${row.id}</td>
+          <td>${row.temperature}</td>
+          <td>${row.humidity}</td>
+          <td>${formattedTimestamp}</td>
+        </tr>
+      `;
+    });
+
+    html += `
+          </table>
+        </body>
+      </html>
+    `;
+
+    res.send(html);
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`Our app is running on port ${PORT}`);
 });
