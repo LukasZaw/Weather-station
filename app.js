@@ -2,6 +2,8 @@ const express = require("express");
 const bodyParser = require("body-parser");
 const mysql = require("mysql");
 
+const PORT = process.env.PORT || 3000;
+
 //Create connection
 const db = mysql.createConnection({
   host: "fojvtycq53b2f2kx.chr7pe7iynqr.eu-west-1.rds.amazonaws.com",
@@ -67,6 +69,6 @@ app.post("/api/data", (req, res) => {
   });
 });
 
-app.listen("3000", () => {
-  console.log("Server started on port 3000...");
+app.listen(PORT, () => {
+  console.log(`Our app is running on port ${PORT}`);
 });
