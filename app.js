@@ -97,12 +97,25 @@ app.get("/data", (req, res) => {
     `;
 
     results.forEach((row) => {
+      // Formatowanie daty i czasu
+      const formattedTimestamp = new Date(row.timestamp).toLocaleString(
+        "pl-PL",
+        {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }
+      );
+
       html += `
         <tr>
           <td>${row.id}</td>
           <td>${row.temperature}</td>
           <td>${row.humidity}</td>
-          <td>${row.timestamp}</td>
+          <td>${formattedTimestamp}</td>
         </tr>
       `;
     });
