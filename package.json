@@ -1,5 +1,5 @@
 {
-  "name": "node_tutorial",
+  "name": "heroku-nodejs",
   "version": "1.0.0",
   "description": "Tutorial app for mySQL and Node.js",
   "main": "app.js",
