@@ -69,6 +69,54 @@ app.post("/api/data", (req, res) => {
   });
 });
 
+// Get and display data in HTML
+app.get("/data", (req, res) => {
+  const query = "SELECT * FROM measurements";
+
+  db.query(query, (err, results) => {
+    if (err) {
+      console.error("Blad podczas pobierania danych:", err);
+      return res.status(500).send("Blad serwera!");
+    }
+
+    // Generate HTML table
+    let html = `
+      <html>
+        <head>
+          <title>Measurements Data</title>
+        </head>
+        <body>
+          <h1>Measurements</h1>
+          <table border="1">
+            <tr>
+              <th>ID</th>
+              <th>Temperature</th>
+              <th>Humidity</th>
+              <th>Timestamp</th>
+            </tr>
+    `;
+
+    results.forEach((row) => {
+      html += `
+        <tr>
+          <td>${row.id}</td>
+          <td>${row.temperature}</td>
+          <td>${row.humidity}</td>
+          <td>${row.timestamp}</td>
+        </tr>
+      `;
+    });
+
+    html += `
+          </table>
+        </body>
+      </html>
+    `;
+
+    res.send(html);
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`Our app is running on port ${PORT}`);
 });
