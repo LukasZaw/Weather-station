@@ -24,43 +24,22 @@ db.connect((err) => {
 const app = express();
 app.use(bodyParser.json());
 
-//Create DB
-app.get("/createdb", (req, res) => {
-  let sql = "CREATE DATABASE node_tutorial";
-  db.query(sql, (err, result) => {
-    if (err) throw err;
-    console.log(result);
-    res.send("Database created...");
-  });
-});
-
-//Create table
-app.get("/createtable", (req, res) => {
-  let sql =
-    "CREATE TABLE measurements (id INT AUTO_INCREMENT PRIMARY KEY, temperature FLOAT NOT NULL, humidity FLOAT NOT NULL, timestamp DATETIME DEFAULT CURRENT_TIMESTAMP)";
-  db.query(sql, (err, result) => {
-    if (err) throw err;
-    console.log(result);
-    res.send("Table creatred");
-  });
-});
-
 //Connection test for endpoint
 app.get("/", (req, res) => {
-  res.send("Working...");
+  res.send("Working - /data, /data/latest");
 });
 
 //Insert data
 app.post("/api/data", (req, res) => {
-  const { temperature, humidity } = req.body;
+  const { temperature, humidity, pressure } = req.body;
 
-  if (temperature == null || humidity == null) {
+  if (temperature == null || humidity == null || pressure == null) {
     return res.status(400).send("Niepoprawne dane!");
   }
 
   const query =
-    "INSERT INTO measurements (temperature, humidity) VALUES (?, ?)";
-  db.query(query, [temperature, humidity], (err, result) => {
+    "INSERT INTO measurements (temperature, humidity, pressure) VALUES (?, ?, ?)";
+  db.query(query, [temperature, humidity, pressure], (err, result) => {
     if (err) {
       console.error("Blad podczas zapisu do bazy:", err);
       return res.status(500).send("Blad serwera!");
@@ -90,8 +69,9 @@ app.get("/data", (req, res) => {
           <table border="1">
             <tr>
               <th>ID</th>
-              <th>Temperature</th>
-              <th>Humidity</th>
+              <th>Temperature °C</th>
+              <th>Humidity %</th>
+              <th>Pressure hPa</th>
               <th>Timestamp</th>
             </tr>
     `;
@@ -115,6 +95,7 @@ app.get("/data", (req, res) => {
           <td>${row.id}</td>
           <td>${row.temperature}</td>
           <td>${row.humidity}</td>
+          <td>${row.pressure}</td>
           <td>${formattedTimestamp}</td>
         </tr>
       `;
@@ -150,8 +131,9 @@ app.get("/data/latest", (req, res) => {
           <table border="1">
             <tr>
               <th>ID</th>
-              <th>Temperature</th>
-              <th>Humidity</th>
+              <th>Temperature °C</th>
+              <th>Humidity %</th>
+              <th>Pressure hPa</th>
               <th>Timestamp</th>
             </tr>
     `;
@@ -175,6 +157,7 @@ app.get("/data/latest", (req, res) => {
           <td>${row.id}</td>
           <td>${row.temperature}</td>
           <td>${row.humidity}</td>
+          <td>${row.pressure}</td>
           <td>${formattedTimestamp}</td>
         </tr>
       `;
@@ -191,5 +174,5 @@ app.get("/data/latest", (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Our app is running on port ${PORT}`);
+  console.log(`App is running on port ${PORT}`);
 });
