@@ -1,0 +1,72 @@
+const express = require("express");
+const bodyParser = require("body-parser");
+const mysql = require("mysql");
+
+//Create connection
+const db = mysql.createConnection({
+  host: "fojvtycq53b2f2kx.chr7pe7iynqr.eu-west-1.rds.amazonaws.com",
+  user: "cdd7fqnp1wfui1s0",
+  password: "h48qi8gvu26m5ixo",
+  database: "oq1kzqerwoyd1ut7",
+});
+
+//Connect
+db.connect((err) => {
+  if (err) {
+    console.error("Blad polaczenia z baza danych:", err);
+  } else {
+    console.log("Polaczenie z baza danych nawiazane!");
+  }
+});
+
+const app = express();
+app.use(bodyParser.json());
+
+//Create DB
+app.get("/createdb", (req, res) => {
+  let sql = "CREATE DATABASE node_tutorial";
+  db.query(sql, (err, result) => {
+    if (err) throw err;
+    console.log(result);
+    res.send("Database created...");
+  });
+});
+
+//Create table
+app.get("/createtable", (req, res) => {
+  let sql =
+    "CREATE TABLE measurements (id INT AUTO_INCREMENT PRIMARY KEY, temperature FLOAT NOT NULL, humidity FLOAT NOT NULL, timestamp DATETIME DEFAULT CURRENT_TIMESTAMP)";
+  db.query(sql, (err, result) => {
+    if (err) throw err;
+    console.log(result);
+    res.send("Table creatred");
+  });
+});
+
+//Connection test for endpoint
+app.get("/", (req, res) => {
+  res.send("Working...");
+});
+
+//Insert data
+app.post("/api/data", (req, res) => {
+  const { temperature, humidity } = req.body;
+
+  if (temperature == null || humidity == null) {
+    return res.status(400).send("Niepoprawne dane!");
+  }
+
+  const query =
+    "INSERT INTO measurements (temperature, humidity) VALUES (?, ?)";
+  db.query(query, [temperature, humidity], (err, result) => {
+    if (err) {
+      console.error("Blad podczas zapisu do bazy:", err);
+      return res.status(500).send("Blad serwera!");
+    }
+    res.status(200).send("Dane zapisane!");
+  });
+});
+
+app.listen("3000", () => {
+  console.log("Server started on port 3000...");
+});
