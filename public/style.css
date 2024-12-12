@@ -53,3 +53,8 @@ table td {
 table th {
   background: #f4f4f4;
 }
+
+canvas {
+  max-height: 700px;
+  display: block;
+}

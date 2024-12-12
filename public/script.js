@@ -26,15 +26,36 @@ function fetchData(endpoint, tableId) {
     .then((data) => populateTable(data, tableId))
     .catch((error) => console.error("Error fetching data:", error));
 }
-const timestamp = new Date();
-console.log(timestamp.toISOString()); // Zwróci czas w UTC
 
-console.log(timestamp);
+function fetchDataAndUpdateChart(endpoint, chart) {
+  fetch(endpoint)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return response.json();
+    })
+    .then((data) => {
+      const labels = data.map((item) =>
+        new Date(item.time).toLocaleTimeString()
+      ); // Czas jako etykiety
+      const values = data.map((item) => item.avg_temp); // Średnie temperatury jako wartości
+
+      // Aktualizacja danych wykresu
+      temperatureChart.data.labels = labels;
+      temperatureChart.data.datasets[0].data = values;
+      temperatureChart.update(); // Odświeżenie wykresu
+    })
+    .catch((error) => console.error("Error fetching data:", error));
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const page = document.body.dataset.page;
   if (page === "latest") {
     fetchData("/data/latest", "latest-table");
   } else if (page === "all") {
     fetchData("/data/all", "all-table");
+  } else if (page === "chart") {
+    fetchDataAndUpdateChart("/data/chart", "temperatureChart");
   }
 });
