@@ -1,10 +1,11 @@
+require("dotenv").config();
 const mysql = require("mysql");
 
 const db = mysql.createConnection({
-  host: "fojvtycq53b2f2kx.chr7pe7iynqr.eu-west-1.rds.amazonaws.com",
-  user: "cdd7fqnp1wfui1s0",
-  password: "h48qi8gvu26m5ixo",
-  database: "oq1kzqerwoyd1ut7",
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
 });
 
 db.connect((err) => {
