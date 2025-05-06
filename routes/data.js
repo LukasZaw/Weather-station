@@ -1,10 +1,49 @@
 const express = require("express");
 const db = require("../db");
+const moment = require("moment-timezone");
 
 const router = express.Router();
 
-router.get("/all", (req, res) => {
+// Only bh1750 and bme280 data For testing purposes
+router.get("/bh1750", (req, res) => {
   const query = "SELECT * FROM bh1750_data";
+  db.query(query, (err, results) => {
+    if (err) {
+      console.error("Blad podczas pobierania danych:", err);
+      return res.status(500).send("Blad serwera!");
+    }
+    // Przelicz timestamp na Europe/Warsaw
+    const data = results.map((row) => ({
+      ...row,
+      timestamp: moment
+        .utc(row.timestamp)
+        .tz("Europe/Warsaw")
+        .format("YYYY-MM-DD HH:mm:ss"),
+    }));
+    res.json(data);
+  });
+});
+router.get("/bme280", (req, res) => {
+  const query = "SELECT * FROM bme280_data";
+  db.query(query, (err, results) => {
+    if (err) {
+      console.error("Blad podczas pobierania danych:", err);
+      return res.status(500).send("Blad serwera!");
+    }
+    // Przelicz timestamp na Europe/Warsaw
+    const data = results.map((row) => ({
+      ...row,
+      timestamp: moment
+        .utc(row.timestamp)
+        .tz("Europe/Warsaw")
+        .format("YYYY-MM-DD HH:mm:ss"),
+    }));
+    res.json(data);
+  });
+});
+
+router.get("/all", (req, res) => {
+  const query = "SELECT * FROM measurements";
   db.query(query, (err, results) => {
     if (err) {
       console.error("Blad podczas pobierania danych:", err);

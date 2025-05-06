@@ -3,7 +3,7 @@ const db = require("../db");
 
 const router = express.Router();
 
-router.post("/data", (req, res) => {
+router.post("/", (req, res) => {
   const { temperature, humidity, pressure } = req.body;
 
   if (!temperature || !humidity || !pressure) {
@@ -11,7 +11,7 @@ router.post("/data", (req, res) => {
   }
 
   const query =
-    "INSERT INTO bme280_data (temperature, humidity, pressure) VALUES (?, ?, ?)";
+    "INSERT INTO bme280_data (temperature, humidity, pressure, timestamp) VALUES (?, ?, ?, CONVERT_TZ(NOW(), 'UTC', 'Europe/Warsaw'))";
   db.query(query, [temperature, humidity, pressure], (err) => {
     if (err) {
       console.error("Blad podczas zapisu do bazy:", err);

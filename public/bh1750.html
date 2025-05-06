@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BH1750 Measurements</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  </head>
+  <body>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="bh1750.html">BH1750 Data</a></li>
+        <li><a href="bme280.html">BME280 Data</a></li>
+        <li><a href="latest.html">Latest Measurements</a></li>
+        <li><a href="all.html">All Measurements</a></li>
+        <li><a href="chart.html">24h Chart</a></li>
+      </ul>
+    </nav>
+    <h1>BH1750 Light Level Data</h1>
+    <table id="bh1750-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Light Level (lux)</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <script>
+      function populateBh1750Table(data) {
+        const tableBody = document.querySelector("#bh1750-table tbody");
+        tableBody.innerHTML = "";
+        data.forEach((row) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${row.id}</td>
+            <td>${row.light_level}</td>
+            <td>${row.timestamp}</td>
+          `;
+          tableBody.appendChild(tr);
+        });
+      }
+
+      function fetchBh1750Data() {
+        fetch("/data/bh1750")
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+          })
+          .then((data) => populateBh1750Table(data))
+          .catch((error) => console.error("Error fetching data:", error));
+      }
+
+      document.addEventListener("DOMContentLoaded", fetchBh1750Data);
+    </script>
+  </body>
+</html>
