@@ -4,7 +4,7 @@ const db = require("../db");
 const router = express.Router();
 
 router.get("/all", (req, res) => {
-  const query = "SELECT * FROM measurements";
+  const query = "SELECT * FROM bh1750_data";
   db.query(query, (err, results) => {
     if (err) {
       console.error("Blad podczas pobierania danych:", err);
