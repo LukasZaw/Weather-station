@@ -11,7 +11,7 @@ router.post("/", (req, res) => {
   }
 
   const query =
-    "INSERT INTO bme280_data (temperature, humidity, pressure, timestamp) VALUES (?, ?, ?, CONVERT_TZ(NOW(), 'UTC', 'Europe/Warsaw'))";
+    "INSERT INTO bme280_data (temperature, humidity, pressure) VALUES (?, ?, ?)";
   db.query(query, [temperature, humidity, pressure], (err) => {
     if (err) {
       console.error("Blad podczas zapisu do bazy:", err);

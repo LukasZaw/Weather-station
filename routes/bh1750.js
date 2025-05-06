@@ -10,8 +10,7 @@ router.post("/", (req, res) => {
     return res.status(400).send("Niepoprawne dane!");
   }
 
-  const query =
-    "INSERT INTO bh1750_data (light_level, timestamp) VALUES (?, CONVERT_TZ(NOW(), 'UTC', 'Europe/Warsaw'))";
+  const query = "INSERT INTO bh1750_data (light_level) VALUES (?)";
   db.query(query, [light_level], (err) => {
     if (err) {
       console.error("Blad podczas zapisu do bazy:", err);
