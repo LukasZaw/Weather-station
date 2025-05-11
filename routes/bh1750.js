@@ -6,7 +6,7 @@ const router = express.Router();
 router.post("/", (req, res) => {
   const { light_level } = req.body;
 
-  if (!light_level) {
+  if (typeof light_level !== "number" || isNaN(light_level)) {
     return res.status(400).send("Niepoprawne dane!");
   }
 

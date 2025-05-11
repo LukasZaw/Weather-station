@@ -4,15 +4,21 @@ const moment = require("moment-timezone");
 
 const router = express.Router();
 
-// Only bh1750 and bme280 data For testing purposes
+// Helper do pobierania limitu z query
+function getLimit(req, defaultLimit = 100) {
+  const limit = parseInt(req.query.limit, 10);
+  return limit && limit > 0 && limit <= 10000 ? limit : defaultLimit;
+}
+
+// BH1750
 router.get("/bh1750", (req, res) => {
-  const query = "SELECT * FROM bh1750_data";
-  db.query(query, (err, results) => {
+  const limit = getLimit(req);
+  const query = `SELECT * FROM bh1750_data ORDER BY id DESC LIMIT ?`;
+  db.query(query, [limit], (err, results) => {
     if (err) {
       console.error("Blad podczas pobierania danych:", err);
       return res.status(500).send("Blad serwera!");
     }
-    // Przelicz timestamp na Europe/Warsaw
     const data = results.map((row) => ({
       ...row,
       timestamp: moment
@@ -23,14 +29,16 @@ router.get("/bh1750", (req, res) => {
     res.json(data);
   });
 });
+
+// BME280
 router.get("/bme280", (req, res) => {
-  const query = "SELECT * FROM bme280_data";
-  db.query(query, (err, results) => {
+  const limit = getLimit(req);
+  const query = `SELECT * FROM bme280_data ORDER BY id DESC LIMIT ?`;
+  db.query(query, [limit], (err, results) => {
     if (err) {
       console.error("Blad podczas pobierania danych:", err);
       return res.status(500).send("Blad serwera!");
     }
-    // Przelicz timestamp na Europe/Warsaw
     const data = results.map((row) => ({
       ...row,
       timestamp: moment
@@ -42,37 +50,63 @@ router.get("/bme280", (req, res) => {
   });
 });
 
-router.get("/all", (req, res) => {
-  const query = "SELECT * FROM measurements";
-  db.query(query, (err, results) => {
+// MQ135
+router.get("/mq135", (req, res) => {
+  const limit = getLimit(req);
+  const query = `SELECT * FROM mq135_data ORDER BY id DESC LIMIT ?`;
+  db.query(query, [limit], (err, results) => {
     if (err) {
       console.error("Blad podczas pobierania danych:", err);
       return res.status(500).send("Blad serwera!");
     }
-    res.json(results);
+    const data = results.map((row) => ({
+      ...row,
+      timestamp: moment
+        .utc(row.timestamp)
+        .tz("Europe/Warsaw")
+        .format("YYYY-MM-DD HH:mm:ss"),
+    }));
+    res.json(data);
   });
 });
 
-router.get("/latest", (req, res) => {
-  const query = "SELECT * FROM measurements ORDER BY id DESC LIMIT 10";
-  db.query(query, (err, results) => {
+// YL83
+router.get("/yl83", (req, res) => {
+  const limit = getLimit(req);
+  const query = `SELECT * FROM yl83_data ORDER BY id DESC LIMIT ?`;
+  db.query(query, [limit], (err, results) => {
     if (err) {
       console.error("Blad podczas pobierania danych:", err);
       return res.status(500).send("Blad serwera!");
     }
-    res.json(results); // return JSON
+    const data = results.map((row) => ({
+      ...row,
+      timestamp: moment
+        .utc(row.timestamp)
+        .tz("Europe/Warsaw")
+        .format("YYYY-MM-DD HH:mm:ss"),
+    }));
+    res.json(data);
   });
 });
 
-router.get("/chart", (req, res) => {
-  const query =
-    "SELECT FLOOR(id / 20) AS group_id, round(AVG(temperature),2) AS avg_temp, MAX(timestamp) AS time FROM measurements GROUP BY group_id ORDER BY group_id DESC LIMIT 72";
-  db.query(query, (err, results) => {
+// Anemometer
+router.get("/anemometer", (req, res) => {
+  const limit = getLimit(req);
+  const query = `SELECT * FROM anemometer_data ORDER BY id DESC LIMIT ?`;
+  db.query(query, [limit], (err, results) => {
     if (err) {
       console.error("Blad podczas pobierania danych:", err);
       return res.status(500).send("Blad serwera!");
     }
-    res.json(results); // return JSON
+    const data = results.map((row) => ({
+      ...row,
+      timestamp: moment
+        .utc(row.timestamp)
+        .tz("Europe/Warsaw")
+        .format("YYYY-MM-DD HH:mm:ss"),
+    }));
+    res.json(data);
   });
 });
 

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wszystkie dane z sensorów</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="sensors.html">All Sensors</a></li>
+        <li><a href="chart.html">24h Chart</a></li>
+      </ul>
+    </nav>
+    <h1>Dane z sensorów</h1>
+    <div class="button-group">
+      <button onclick="showTable('bh1750')">BH1750</button>
+      <button onclick="showTable('bme280')">BME280</button>
+      <button onclick="showTable('mq135')">MQ135</button>
+      <button onclick="showTable('yl83')">YL83</button>
+      <button onclick="showTable('anemometer')">Anemometr</button>
+    </div>
+    <table id="sensor-table">
+      <thead id="table-head"></thead>
+      <tbody id="table-body"></tbody>
+    </table>
+    <script>
+      const endpoints = {
+        bh1750: {
+          url: "/data/bh1750?limit=500",
+          columns: ["id", "light_level", "timestamp"],
+          headers: ["ID", "Light Level (lux)", "Timestamp"],
+        },
+        bme280: {
+          url: "/data/bme280?limit=500",
+          columns: ["id", "temperature", "humidity", "pressure", "timestamp"],
+          headers: [
+            "ID",
+            "Temperature (°C)",
+            "Humidity (%)",
+            "Pressure (hPa)",
+            "Timestamp",
+          ],
+        },
+        mq135: {
+          url: "/data/mq135?limit=500",
+          columns: ["id", "air_quality_index", "timestamp"],
+          headers: ["ID", "Air Quality Index", "Timestamp"],
+        },
+        yl83: {
+          url: "/data/yl83?limit=500",
+          columns: ["id", "is_raining", "timestamp"],
+          headers: ["ID", "Is Raining", "Timestamp"],
+        },
+        anemometer: {
+          url: "/data/anemometer?limit=500",
+          columns: ["id", "wind_speed", "timestamp"],
+          headers: ["ID", "Wind Speed", "Timestamp"],
+        },
+      };
+
+      function showTable(sensor) {
+        const { url, columns, headers } = endpoints[sensor];
+        fetch(url)
+          .then((res) => res.json())
+          .then((data) => {
+            // Nagłówki
+            const thead = document.getElementById("table-head");
+            thead.innerHTML =
+              "<tr>" + headers.map((h) => `<th>${h}</th>`).join("") + "</tr>";
+            // Dane
+            const tbody = document.getElementById("table-body");
+            tbody.innerHTML = "";
+            data.forEach((row) => {
+              const tr = document.createElement("tr");
+              tr.innerHTML = columns
+                .map((col) => `<td>${row[col]}</td>`)
+                .join("");
+              tbody.appendChild(tr);
+            });
+          })
+          .catch((err) => {
+            document.getElementById(
+              "table-body"
+            ).innerHTML = `<tr><td colspan="10">Błąd pobierania danych</td></tr>`;
+          });
+      }
+
+      // Domyślnie pokazuj bme280
+      document.addEventListener("DOMContentLoaded", () => showTable("bme280"));
+    </script>
+  </body>
+</html>
