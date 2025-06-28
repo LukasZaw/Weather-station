@@ -24,4 +24,74 @@ router.post("/", (req, res) => {
   });
 });
 
+// Endpoint API zwracający status w JSON
+router.get("/api/status", (req, res) => {
+  const query = `
+    SELECT device_id, last_seen
+    FROM device_status
+    ORDER BY last_seen DESC
+    LIMIT 1
+  `;
+  db.query(query, (err, results) => {
+    if (err) {
+      return res.status(500).json({ error: "Błąd serwera!" });
+    }
+    if (results.length === 0) {
+      return res.json({ status: "offline", last_seen: null });
+    }
+    const lastSeen = new Date(results[0].last_seen);
+    const now = new Date();
+    const diff = (now - lastSeen) / (1000 * 60 * 10); // 10 minut
+    res.json({
+      status: diff < 120 ? "online" : "offline",
+      last_seen: results[0].last_seen,
+      device_id: results[0].device_id,
+    });
+  });
+});
+
+// Endpoint HTML wyświetlający status
+router.get("/status", (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="pl">
+      <head>
+        <meta charset="UTF-8" />
+        <title>Status ESP8266</title>
+        <link rel="stylesheet" href="/style.css" />
+        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+      </head>
+      <body>
+        <nav>
+          <ul>
+            <li><a href="/index.html">Home</a></li>
+            <li><a href="/sensors.html">All Sensors</a></li>
+            <li><a href="/chart.html">24h Chart</a></li>
+            <li><a href="/ping/status">ESP8266 Status</a></li>
+          </ul>
+        </nav>
+        <h1>Status ESP8266</h1>
+        <div id="status-box" style="text-align:center;font-size:1.2em;margin-top:2em;">
+          Ładowanie statusu...
+        </div>
+        <script>
+          fetch("/ping/api/status")
+            .then(res => res.json())
+            .then(data => {
+              const box = document.getElementById("status-box");
+              if (data.status === "online") {
+                box.innerHTML = "<span style='color:green;font-weight:bold;'>ONLINE</span><br>Ostatnio widziany: " + (data.last_seen ? new Date(data.last_seen).toLocaleString("pl-PL") : "-");
+              } else {
+                box.innerHTML = "<span style='color:red;font-weight:bold;'>OFFLINE</span><br>Ostatnio widziany: " + (data.last_seen ? new Date(data.last_seen).toLocaleString("pl-PL") : "-");
+              }
+            })
+            .catch(() => {
+              document.getElementById("status-box").innerText = "Błąd pobierania statusu!";
+            });
+        </script>
+      </body>
+    </html>
+  `);
+});
+
 module.exports = router;
