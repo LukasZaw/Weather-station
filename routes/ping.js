@@ -131,6 +131,16 @@ function checkDeviceStatusAndSendAlert() {
   });
 }
 
-setInterval(checkDeviceStatusAndSendAlert, 60 * 1000); // co 60 sekund
-
+//setInterval(checkDeviceStatusAndSendAlert, 60 * 1000); // co 60 sekund błąd serwera heroku
+/*
+2025-06-28T23:04:26.316916+00:00 app[web.1]: Błąd wysyłania maila: Error: connect ECONNREFUSED 127.0.0.1:587
+2025-06-28T23:04:26.316936+00:00 app[web.1]:     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16) {
+2025-06-28T23:04:26.316937+00:00 app[web.1]:   errno: -111,
+2025-06-28T23:04:26.316938+00:00 app[web.1]:   code: 'ESOCKET',
+2025-06-28T23:04:26.316938+00:00 app[web.1]:   syscall: 'connect',
+2025-06-28T23:04:26.316938+00:00 app[web.1]:   address: '127.0.0.1',
+2025-06-28T23:04:26.316938+00:00 app[web.1]:   port: 587,
+2025-06-28T23:04:26.316939+00:00 app[web.1]:   command: 'CONN'
+2025-06-28T23:04:26.316939+00:00 app[web.1]: }
+*/
 module.exports = router;
