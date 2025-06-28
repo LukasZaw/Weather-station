@@ -12,6 +12,8 @@ app.use(express.static("public")); // Public
 
 app.use("/api", apiRoutes); // Routs API
 app.use("/data", dataRoutes); // Routs data
+app.use("/api/ping", require("./routes/ping")); // Routs ping
+
 app.use("/api/bh1750", require("./routes/bh1750")); // Routs bh1750
 app.use("/api/bme280", require("./routes/bme280")); // Routs bme280
 app.use("/api/mq135", require("./routes/mq135")); // Routs mq135
