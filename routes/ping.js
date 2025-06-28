@@ -3,6 +3,10 @@ const db = require("../db");
 
 const router = express.Router();
 
+const { sendOfflineAlert } = require("../statusSender");
+
+let lastAlertSent = null;
+
 router.post("/", (req, res) => {
   const { device_id } = req.body;
 
@@ -93,5 +97,40 @@ router.get("/status", (req, res) => {
     </html>
   `);
 });
+
+function checkDeviceStatusAndSendAlert() {
+  const query = `
+    SELECT device_id, last_seen
+    FROM device_status
+    ORDER BY last_seen DESC
+    LIMIT 1
+  `;
+  db.query(query, async (err, results) => {
+    if (err) {
+      console.error("Błąd serwera przy sprawdzaniu statusu!", err);
+      return;
+    }
+    if (results.length === 0) return;
+    const lastSeen = new Date(results[0].last_seen);
+    const now = new Date();
+    const diff = (now - lastSeen) / (1000 * 60); // minuty
+    const status = diff < 15 ? "online" : "offline";
+
+    if (
+      status === "offline" &&
+      lastAlertSent !== results[0].last_seen.toISOString()
+    ) {
+      try {
+        await sendOfflineAlert(results[0].device_id, results[0].last_seen);
+        lastAlertSent = results[0].last_seen.toISOString();
+        console.log("Wysłano alert mailowy o offline!");
+      } catch (e) {
+        console.error("Błąd wysyłania maila:", e);
+      }
+    }
+  });
+}
+
+setInterval(checkDeviceStatusAndSendAlert, 60 * 1000); // co 60 sekund
 
 module.exports = router;
