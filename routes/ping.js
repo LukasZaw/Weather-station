@@ -16,8 +16,8 @@ router.post("/", (req, res) => {
 
   const query = `
     INSERT INTO device_status (device_id, last_seen)
-    VALUES (?, NOW())
-    ON DUPLICATE KEY UPDATE last_seen = NOW()
+    VALUES ($1, NOW())
+    ON CONFLICT (device_id) DO UPDATE SET last_seen = NOW()
   `;
   db.query(query, [device_id], (err) => {
     if (err) {
@@ -45,9 +45,9 @@ router.get("/api/status", (req, res) => {
     }
     const lastSeen = new Date(results[0].last_seen);
     const now = new Date();
-    const diff = (now - lastSeen) / (1000 * 60 * 10); // 10 minut
+    const diffMinutes = (now - lastSeen) / (1000 * 60); // minuty
     res.json({
-      status: diff < 120 ? "online" : "offline",
+      status: diffMinutes < 15 ? "online" : "offline",
       last_seen: results[0].last_seen,
       device_id: results[0].device_id,
     });

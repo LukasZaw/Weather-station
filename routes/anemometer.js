@@ -10,13 +10,13 @@ router.post("/", (req, res) => {
     return res.status(400).send("Niepoprawne dane!");
   }
 
-  const query = "INSERT INTO anemometer_data (wind_speed) VALUES (?)";
+  const query = "INSERT INTO anemometer_data (wind_speed) VALUES ($1)";
   db.query(query, [wind_speed], (err) => {
     if (err) {
       console.error("Blad podczas zapisu do bazy:", err);
       return res.status(500).send("Blad serwera!");
     }
-    res.status(200).send("Dane zapisane!");
+    res.status(201).send("Dane zapisane!");
   });
 });
 

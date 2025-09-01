@@ -4,20 +4,22 @@ const db = require("../db");
 const router = express.Router();
 
 router.post("/", (req, res) => {
-  const { temperature, humidity, pressure } = req.body;
+  const t = Number(req.body.temperature);
+  const h = Number(req.body.humidity);
+  const p = Number(req.body.pressure);
 
-  if (!temperature || !humidity || !pressure) {
+  if (![t, h, p].every(Number.isFinite)) {
     return res.status(400).send("Niepoprawne dane!");
   }
 
   const query =
-    "INSERT INTO bme280_data (temperature, humidity, pressure) VALUES (?, ?, ?)";
-  db.query(query, [temperature, humidity, pressure], (err) => {
+    "INSERT INTO bme280_data (temperature, humidity, pressure) VALUES ($1, $2, $3)";
+  db.query(query, [t, h, p], (err) => {
     if (err) {
       console.error("Blad podczas zapisu do bazy:", err);
       return res.status(500).send("Blad serwera!");
     }
-    res.status(200).send("Dane zapisane!");
+    res.status(201).send("Dane zapisane!");
   });
 });
 
