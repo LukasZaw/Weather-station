@@ -3,20 +3,357 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Measurements</title>
+    <title>Weather Station – Landing</title>
+    <meta
+      name="description"
+      content="Podgląd statusu urządzenia i ostatnich pomiarów z czujników: temperatura, wilgotność, ciśnienie, oświetlenie, jakość powietrza, wiatr i deszcz."
+    />
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card: #111827;
+        --muted: #94a3b8;
+        --ok: #16a34a;
+        --bad: #dc2626;
+        --accent: #38bdf8;
+        --text: #e5e7eb;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial,
+          sans-serif;
+        color: var(--text);
+        background: radial-gradient(
+            1200px 800px at 20% -10%,
+            #0b1222 10%,
+            transparent 60%
+          ),
+          linear-gradient(180deg, #0b1222, var(--bg));
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 24px;
+        position: sticky;
+        top: 0;
+        backdrop-filter: saturate(140%) blur(6px);
+        background: rgba(15, 23, 42, 0.6);
+        border-bottom: 1px solid #1f2937;
+        z-index: 10;
+      }
+      nav .brand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+      }
+      nav .brand a {
+        color: var(--text);
+        text-decoration: none;
+      }
+      nav ul {
+        list-style: none;
+        display: flex;
+        gap: 16px;
+        margin: 0;
+        padding: 0;
+      }
+      nav a {
+        color: var(--muted);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      nav a:hover {
+        color: var(--text);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 28px;
+        padding: 48px 24px;
+        max-width: 1100px;
+        margin: 0 auto;
+        align-items: center;
+      }
+      .hero h1 {
+        font-size: clamp(28px, 5vw, 44px);
+        margin: 0 0 8px;
+        line-height: 1.1;
+      }
+      .hero p.lead {
+        color: var(--muted);
+        margin: 0 0 20px;
+      }
+      .cta {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      .btn {
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid #1f2937;
+        background: #0b1222;
+        color: var(--text);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .btn.primary {
+        background: linear-gradient(180deg, #0ea5e9, #0284c7);
+        border-color: #0369a1;
+      }
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid #1f2937;
+        background: #0b1222;
+      }
+      .badge.ok {
+        color: #d1fae5;
+        background: rgba(22, 163, 74, 0.12);
+        border-color: rgba(22, 163, 74, 0.3);
+      }
+      .badge.bad {
+        color: #fee2e2;
+        background: rgba(220, 38, 38, 0.12);
+        border-color: rgba(220, 38, 38, 0.3);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        max-width: 1100px;
+        margin: 8px auto 48px;
+        padding: 0 24px;
+      }
+      .card {
+        background: linear-gradient(180deg, #0b1222, var(--card));
+        border: 1px solid #1f2937;
+        border-radius: 14px;
+        padding: 16px;
+        min-height: 110px;
+        box-shadow: 0 10px 30px rgba(2, 8, 23, 0.35) inset;
+      }
+      .card h3 {
+        margin: 0 0 6px;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #9ca3af;
+      }
+      .val {
+        font-size: clamp(22px, 4vw, 28px);
+        font-weight: 800;
+        letter-spacing: 0.3px;
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 6px;
+      }
+      footer {
+        border-top: 1px solid #1f2937;
+        padding: 18px 24px;
+        color: var(--muted);
+        text-align: center;
+      }
+      @media (max-width: 900px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+        .grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 560px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
   </head>
   <body>
     <nav>
+      <div class="brand">
+        <a href="index.html">🌤️ Weather Station</a>
+      </div>
       <ul>
-        <li><a href="index.html">Home</a></li>
-        <li><a href="sensors.html">All Sensors</a></li>
-        <li><a href="chart.html">24h Chart</a></li>
-        <li><a href="/ping/status">ESP8266 Status</a></li>
+        <li><a href="sensors.html">Wszystkie dane</a></li>
+        <li><a href="chart.html">Wykres 24h</a></li>
+        <li><a href="/ping/status">Status ESP8266</a></li>
       </ul>
     </nav>
-    <h1>Welcome to Weather App</h1>
-    <p>Use the navigation menu to view data.</p>
+
+    <section class="hero">
+      <div>
+        <h1>Lokalna stacja pogodowa z czujnikami IoT</h1>
+        <p class="lead">
+          Podgląd ostatnich pomiarów: temperatura, wilgotność, ciśnienie,
+          oświetlenie, jakość powietrza, wiatr i opady. Dane zapisywane w
+          PostgreSQL na Heroku.
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="sensors.html">Przeglądaj dane</a>
+          <a class="btn" href="chart.html">Wykres temperatury 24h</a>
+        </div>
+        <div class="status">
+          <span id="status-badge" class="badge">Ładowanie statusu…</span>
+          <span id="status-time" class="meta"></span>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Ostatnia aktualizacja</h3>
+          <div class="val" id="last-updated">–</div>
+          <div class="meta">Czas wg strefy Europe/Warsaw</div>
+        </div>
+        <div class="card" style="margin-top: 16px">
+          <h3>Krótko o projekcie</h3>
+          <div class="meta">
+            Backend: Node.js + Express · Baza: PostgreSQL · Hosting: Heroku ·
+            Alerty: SMTP
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid" id="latest-grid">
+      <div class="card">
+        <h3>Temperatura</h3>
+        <div class="val"><span id="v-temp">–</span> °C</div>
+        <div class="meta" id="t-temp">–</div>
+      </div>
+      <div class="card">
+        <h3>Wilgotność</h3>
+        <div class="val"><span id="v-hum">–</span> %</div>
+        <div class="meta" id="t-hum">–</div>
+      </div>
+      <div class="card">
+        <h3>Ciśnienie</h3>
+        <div class="val"><span id="v-press">–</span> hPa</div>
+        <div class="meta" id="t-press">–</div>
+      </div>
+      <div class="card">
+        <h3>Światło (BH1750)</h3>
+        <div class="val"><span id="v-light">–</span> lx</div>
+        <div class="meta" id="t-light">–</div>
+      </div>
+      <div class="card">
+        <h3>Jakość powietrza (MQ135)</h3>
+        <div class="val"><span id="v-aqi">–</span></div>
+        <div class="meta" id="t-aqi">–</div>
+      </div>
+      <div class="card">
+        <h3>Wiatr</h3>
+        <div class="val"><span id="v-wind">–</span> m/s</div>
+        <div class="meta" id="t-wind">–</div>
+      </div>
+      <div class="card">
+        <h3>Opady</h3>
+        <div class="val"><span id="v-rain">–</span></div>
+        <div class="meta" id="t-rain">–</div>
+      </div>
+    </section>
+
+    <footer>
+      © <span id="year"></span> Weather Station ·
+      <a href="/ping/status">Status urządzenia</a>
+    </footer>
+
+    <script>
+      const fmt = (n, d = 1) => (Number.isFinite(n) ? n.toFixed(d) : "–");
+      const sel = (id) => document.getElementById(id);
+
+      async function fetchJSON(url) {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }
+
+      async function loadStatus() {
+        try {
+          const s = await fetchJSON("/ping/api/status");
+          const online = s.status === "online";
+          const badge = sel("status-badge");
+          badge.textContent = online ? "ONLINE" : "OFFLINE";
+          badge.className = "badge " + (online ? "ok" : "bad");
+          sel("status-time").textContent = s.last_seen
+            ? "Ostatnio widziany: " +
+              new Date(s.last_seen).toLocaleString("pl-PL")
+            : "";
+        } catch {
+          const badge = sel("status-badge");
+          badge.textContent = "Błąd statusu";
+          badge.className = "badge bad";
+        }
+      }
+
+      async function loadLatest() {
+        try {
+          // BME280
+          const bme = await fetchJSON("/data/bme280?limit=1");
+          if (bme.length) {
+            const r = bme[0];
+            sel("v-temp").textContent = fmt(r.temperature, 1);
+            sel("v-hum").textContent = fmt(r.humidity, 1);
+            sel("v-press").textContent = fmt(r.pressure, 1);
+            const ts = r.timestamp || "";
+            sel("t-temp").textContent = ts;
+            sel("t-hum").textContent = ts;
+            sel("t-press").textContent = ts;
+            sel("last-updated").textContent = ts || "–";
+          }
+          // BH1750
+          const bh = await fetchJSON("/data/bh1750?limit=1");
+          if (bh.length) {
+            sel("v-light").textContent = fmt(bh[0].light_level, 0);
+            sel("t-light").textContent = bh[0].timestamp || "";
+          }
+          // MQ135
+          const mq = await fetchJSON("/data/mq135?limit=1");
+          if (mq.length) {
+            sel("v-aqi").textContent = fmt(mq[0].air_quality_index, 0);
+            sel("t-aqi").textContent = mq[0].timestamp || "";
+          }
+          // Anemometr
+          const an = await fetchJSON("/data/anemometer?limit=1");
+          if (an.length) {
+            sel("v-wind").textContent = fmt(an[0].wind_speed, 1);
+            sel("t-wind").textContent = an[0].timestamp || "";
+          }
+          // YL83
+          const yl = await fetchJSON("/data/yl83?limit=1");
+          if (yl.length) {
+            const raining = yl[0].is_raining ? "Pada" : "Bez opadów";
+            sel("v-rain").textContent = raining;
+            sel("t-rain").textContent = yl[0].timestamp || "";
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        sel("year").textContent = new Date().getFullYear();
+        loadStatus();
+        loadLatest();
+        // Odśwież status co 30s, dane co 60s
+        setInterval(loadStatus, 30_000);
+        setInterval(loadLatest, 60_000);
+      });
+    </script>
   </body>
 </html>
