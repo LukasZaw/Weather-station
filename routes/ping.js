@@ -4,10 +4,11 @@ const db = require("../db");
 const router = express.Router();
 
 const { sendOfflineAlert } = require("../statusSender");
+const verifyApiKey = require("../middleware/verifyApiKey");
 
 let lastAlertSent = null;
 
-router.post("/", (req, res) => {
+router.post("/", verifyApiKey, (req, res) => {
   const { device_id } = req.body;
 
   if (!device_id || typeof device_id !== "string") {
