@@ -1,9 +1,10 @@
 const express = require("express");
 const db = require("../db");
+const verifyApiKey = require("../middleware/verifyApiKey");
 
 const router = express.Router();
 
-router.post("/", (req, res) => {
+router.post("/", verifyApiKey, (req, res) => {
   const { wind_speed } = req.body;
 
   if (wind_speed === undefined || typeof wind_speed !== "number") {

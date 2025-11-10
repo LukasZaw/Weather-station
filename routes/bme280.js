@@ -1,9 +1,10 @@
 const express = require("express");
 const db = require("../db");
+const verifyApiKey = require("../middleware/verifyApiKey");
 
 const router = express.Router();
 
-router.post("/", (req, res) => {
+router.post("/", verifyApiKey, (req, res) => {
   const t = Number(req.body.temperature);
   const h = Number(req.body.humidity);
   const p = Number(req.body.pressure);
