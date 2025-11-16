@@ -34,19 +34,19 @@ export default function WeatherDashboard() {
   }, [sidebarOpen]);
 
   return (
-    <div className="min-h-screen w-full bg-gray-900 text-gray-100">
+    <div className="min-h-screen w-full bg-zinc-900 text-gray-100">
       <Sidebar open={sidebarOpen} onClose={closeSidebar} />
       <div
         className="mx-auto max-w-6xl px-4 md:px-6 lg:px-8 py-4 md:py-6"
         aria-hidden={sidebarOpen ? true : undefined}
       >
         {/* Header */}
-        <header className="w-full flex justify-between items-center p-4 bg-gray-800 rounded-2xl shadow-lg mb-4">
+        <header className="w-full flex justify-between items-center p-4 bg-zinc-800 rounded-2xl shadow-lg mb-4">
           <div className="flex items-center gap-3">
             <button
               onClick={toggleSidebar}
               aria-label={sidebarOpen ? "Zamknij menu" : "Otwórz menu"}
-              className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-gray-700/60 hover:bg-gray-700 transition-colors"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-zinc-700/60 hover:bg-zinc-700 transition-colors"
               ref={hamburgerRef}
             >
               <span className="sr-only">Menu</span>
@@ -80,23 +80,23 @@ export default function WeatherDashboard() {
           {/* Row 1 */}
           <WeatherOverview />
 
-          <div className="bg-gray-800 rounded-xl p-5 shadow-xl min-h-48">
+          <div className="bg-zinc-800 rounded-xl p-5 shadow-xl min-h-48">
             Box 2
           </div>
 
           {/* Row 2 */}
-          <div className="bg-gray-800 rounded-xl p-5 shadow-xl min-h-64">
+          <div className="bg-zinc-800 rounded-xl p-5 shadow-xl min-h-64">
             Box 3
           </div>
-          <div className="bg-gray-800 rounded-xl p-5 shadow-xl min-h-64">
+          <div className="bg-zinc-800 rounded-xl p-5 shadow-xl min-h-64">
             Box 4
           </div>
 
           {/* Row 3 */}
-          <div className="bg-gray-800 rounded-xl p-5 shadow-xl min-h-64">
+          <div className="bg-zinc-800 rounded-xl p-5 shadow-xl min-h-64">
             Box 5
           </div>
-          <div className="bg-gray-800 rounded-xl p-5 shadow-xl min-h-64">
+          <div className="bg-zinc-800 rounded-xl p-5 shadow-xl min-h-64">
             Box 6
           </div>
         </div>

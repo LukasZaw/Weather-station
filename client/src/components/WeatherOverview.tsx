@@ -126,7 +126,7 @@ function LightIcon(props: React.SVGProps<SVGSVGElement>) {
 
 function Badge({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
-    <div className="inline-flex items-center gap-2 rounded-xl bg-gray-700/60 px-3 py-1.5 text-sm">
+    <div className="inline-flex items-center gap-2 rounded-xl bg-zinc-700/60 px-3 py-1.5 text-sm">
       <span className="text-gray-300">{icon}</span>
       <span className="text-gray-100">{label}</span>
     </div>
@@ -157,17 +157,17 @@ export default function WeatherOverview() {
   return (
     <section
       aria-live="polite"
-      className="bg-gray-800 rounded-xl p-5 shadow-xl min-h-48"
+      className="bg-zinc-800 rounded-xl p-5 shadow-xl min-h-48"
     >
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2">
           <SunTempIcon className="w-10 h-10" />
           <span className="text-gray-300">Pogoda w Częstochowie</span>
-          <span className="text-xs text-gray-400">BME280</span>
+          <span className="text-xs text-gray-400">UTC +1</span>
         </div>
         <button
           onClick={reload}
-          className="text-xs px-2 py-1 rounded-md bg-gray-700/60 hover:bg-gray-700 text-gray-200"
+          className="text-xs px-2 py-1 rounded-md bg-zinc-700/60 hover:bg-gray-700 text-gray-200"
         >
           Odśwież
         </button>
@@ -181,7 +181,7 @@ export default function WeatherOverview() {
 
         <div className="flex items-baseline gap-2">
           {loading ? (
-            <div className="h-10 w-24 rounded-md bg-gray-700 animate-pulse" />
+            <div className="h-10 w-24 rounded-md bg-zinc-700 animate-pulse" />
           ) : error ? (
             <span className="text-red-400 text-sm">{error}</span>
           ) : temperature !== null ? (
@@ -203,44 +203,44 @@ export default function WeatherOverview() {
           icon={<DropletIcon className="w-4 h-4" />}
           label={
             loading
-              ? "— %"
+              ? "-- %"
               : humidity !== null
               ? `${humidity.toFixed(0)} %`
-              : "— %"
+              : "-- %"
           }
         />
         <Badge
           icon={<GaugeIcon className="w-4 h-4" />}
           label={
             loading
-              ? "— hPa"
+              ? "-- hPa"
               : pressure !== null
               ? `${pressure.toFixed(0)} hPa`
-              : "— hPa"
+              : "-- hPa"
           }
         />
         <Badge
           icon={<WindIcon className="w-4 h-4" />}
           label={
             windLoading
-              ? "— m/s"
+              ? "-- m/s"
               : windError
               ? "błąd"
               : windSpeed !== null
               ? `${windSpeed.toFixed(2)} m/s`
-              : "— m/s"
+              : "-- m/s"
           }
         />
         <Badge
           icon={<LightIcon className="w-4 h-4" />}
           label={
             lightLoading
-              ? "— lx"
+              ? "-- lx"
               : lightError
               ? "błąd"
               : lightLux !== null
               ? `${Math.max(0, lightLux).toFixed(0)} lx`
-              : "— lx"
+              : "-- lx"
           }
         />
       </div>
