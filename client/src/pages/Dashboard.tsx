@@ -1,5 +1,6 @@
 import { useEffect, useCallback, useState, useRef } from "react";
 import WeatherOverview from "../components/WeatherOverview";
+import TemperatureCard from "../components/TemperatureCard";
 import Sidebar from "../components/Sidebar";
 
 export default function WeatherDashboard() {
@@ -76,12 +77,16 @@ export default function WeatherDashboard() {
         </header>
 
         {/* Grid Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           {/* Row 1 */}
           <WeatherOverview />
 
-          <div className="bg-zinc-800 rounded-xl p-5 shadow-xl min-h-48">
-            Box 2
+          {/* Two smaller cards acting as one large area */}
+          <div className="grid grid-cols-2 gap-3 h-full">
+            <TemperatureCard />
+            <div className="bg-zinc-800 rounded-xl p-4 shadow-xl">
+              Wilgotność
+            </div>
           </div>
 
           {/* Row 2 */}

@@ -48,6 +48,102 @@ router.get("/bme280", (req, res) => {
   });
 });
 
+// BME280 - 24h series (or last N hours) ordered ASC for charting
+router.get("/bme280/series", (req, res) => {
+  let hours = parseInt(req?.query?.hours, 10);
+  if (!Number.isFinite(hours)) hours = 24;
+  if (hours <= 0) hours = 1;
+  if (hours > 168) hours = 168;
+
+  // Agregacja co N minut (domyślnie 15) aby ograniczyć ilość punktów do wykresu
+  let bucketMinutes = parseInt(req?.query?.bucketMinutes, 10);
+  if (!Number.isFinite(bucketMinutes)) bucketMinutes = 15;
+  if (bucketMinutes < 1) bucketMinutes = 1;
+  if (bucketMinutes > 1440) bucketMinutes = 1440;
+
+  // Grupowanie po koszykach czasowych wyznaczonych przez epoch
+  const sql = `
+    WITH bucketed AS (
+      SELECT
+        to_timestamp(
+          floor(extract(epoch from timestamp) / ($2 * 60)) * ($2 * 60)
+        ) AS bucket_ts,
+        temperature
+      FROM bme280_data
+      WHERE timestamp >= NOW() - $1 * INTERVAL '1 hour'
+    )
+    SELECT bucket_ts AS timestamp, ROUND(AVG(temperature)::numeric, 2) AS temperature
+    FROM bucketed
+    GROUP BY bucket_ts
+    ORDER BY bucket_ts ASC
+  `;
+
+  db.query(sql, [hours, bucketMinutes], (err, rows) => {
+    if (err) {
+      console.error("Blad podczas pobierania danych (bme280 series):", err);
+      return res.status(500).send("Blad serwera!");
+    }
+    const data = rows.map((r) => ({
+      t: r.timestamp
+        ? moment
+            .utc(r.timestamp)
+            .tz("Europe/Warsaw")
+            .format("YYYY-MM-DD HH:mm:ss")
+        : null,
+      v: Number(r.temperature),
+    }));
+    res.json({ hours, bucketMinutes, data });
+  });
+});
+
+// BME280 - temperature stats within last N hours (default 24h)
+router.get("/bme280/stats", (req, res) => {
+  let hours = parseInt(req?.query?.hours, 10);
+  if (!Number.isFinite(hours)) hours = 24;
+  if (hours <= 0) hours = 1;
+  if (hours > 168) hours = 168; // guard to one week
+
+  const sql = `
+    SELECT
+      (SELECT temperature FROM bme280_data ORDER BY id DESC LIMIT 1) AS current_temp,
+      (SELECT timestamp  FROM bme280_data ORDER BY id DESC LIMIT 1) AS current_ts,
+      (SELECT temperature FROM bme280_data WHERE timestamp >= NOW() - $1 * INTERVAL '1 hour'
+         ORDER BY temperature ASC, id ASC LIMIT 1) AS min_temp,
+      (SELECT timestamp  FROM bme280_data WHERE timestamp >= NOW() - $1 * INTERVAL '1 hour'
+         ORDER BY temperature ASC, id ASC LIMIT 1) AS min_ts,
+      (SELECT temperature FROM bme280_data WHERE timestamp >= NOW() - $1 * INTERVAL '1 hour'
+         ORDER BY temperature DESC, id DESC LIMIT 1) AS max_temp,
+      (SELECT timestamp  FROM bme280_data WHERE timestamp >= NOW() - $1 * INTERVAL '1 hour'
+         ORDER BY temperature DESC, id DESC LIMIT 1) AS max_ts
+  `;
+
+  db.query(sql, [hours], (err, rows) => {
+    if (err) {
+      console.error("Blad podczas pobierania danych (bme280 stats):", err);
+      return res.status(500).send("Blad serwera!");
+    }
+    const r = rows && rows[0] ? rows[0] : {};
+    const fmt = (ts) =>
+      ts ? moment.utc(ts).tz("Europe/Warsaw").format("HH:mm") : null;
+    const payload = {
+      current: {
+        temperature: r.current_temp ?? null,
+        time: fmt(r.current_ts),
+      },
+      min: {
+        temperature: r.min_temp ?? null,
+        time: fmt(r.min_ts),
+      },
+      max: {
+        temperature: r.max_temp ?? null,
+        time: fmt(r.max_ts),
+      },
+      windowHours: hours,
+    };
+    res.json(payload);
+  });
+});
+
 // MQ135
 router.get("/mq135", (req, res) => {
   const limit = getLimit(req);
