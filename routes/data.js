@@ -87,4 +87,28 @@ router.get("/anemometer", (req, res) => {
   });
 });
 
+// Anemometer - max value from last N hours (default 1h)
+router.get("/anemometer/max", (req, res) => {
+  let hours = parseInt(req?.query?.hours, 10);
+  if (!Number.isFinite(hours)) hours = 1;
+  if (hours <= 0) hours = 1;
+  if (hours > 24) hours = 24; // simple guard
+
+  const query = `
+    SELECT id, wind_speed, timestamp
+    FROM anemometer_data
+    WHERE timestamp >= NOW() - $1 * INTERVAL '1 hour'
+    ORDER BY wind_speed DESC, id DESC
+    LIMIT 1
+  `;
+
+  db.query(query, [hours], (err, results) => {
+    if (err) {
+      console.error("Blad podczas pobierania danych (max anemometer):", err);
+      return res.status(500).send("Blad serwera!");
+    }
+    res.json(mapRows(results));
+  });
+});
+
 module.exports = router;
