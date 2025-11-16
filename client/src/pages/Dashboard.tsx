@@ -1,4 +1,3 @@
-import React from "react";
 import WeatherOverview from "../components/WeatherOverview";
 
 export default function WeatherDashboard() {

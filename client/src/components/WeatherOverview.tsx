@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { useBME280 } from "../hooks/useBME280";
 import { useAnemometer } from "../hooks/useAnemometer";
 import { useBH1750 } from "../hooks/useBH1750";
