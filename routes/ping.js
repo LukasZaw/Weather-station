@@ -2,11 +2,7 @@ const express = require("express");
 const db = require("../db");
 
 const router = express.Router();
-
-const { sendOfflineAlert } = require("../statusSender");
 const verifyApiKey = require("../middleware/verifyApiKey");
-
-let lastAlertSent = null;
 
 router.post("/", verifyApiKey, (req, res) => {
   const { device_id, uptime_ms, free_heap, wifi_rssi } = req.body;
@@ -15,7 +11,7 @@ router.post("/", verifyApiKey, (req, res) => {
     return res.status(400).send("Niepoprawne device_id!");
   }
 
-  // Walidacja liczb (opcjonalnie dopuszczamy null)
+  // Validate numeric fields if they are provided
   const nums = [uptime_ms, free_heap, wifi_rssi];
   if (!nums.every((v) => v === undefined || Number.isFinite(Number(v)))) {
     return res.status(400).send("Niepoprawne dane liczbowe!");
@@ -75,85 +71,5 @@ router.get("/api/status", (req, res) => {
     });
   });
 });
-
-// Endpoint HTML wyświetlający status
-router.get("/status", (req, res) => {
-  res.send(`
-    <!DOCTYPE html>
-    <html lang="pl">
-      <head>
-        <meta charset="UTF-8" />
-        <title>Status ESP8266</title>
-        <link rel="stylesheet" href="/style.css" />
-        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-      </head>
-      <body>
-        <nav>
-          <ul>
-            <li><a href="/index.html">Home</a></li>
-            <li><a href="/sensors.html">All Sensors</a></li>
-            <li><a href="/chart.html">24h Chart</a></li>
-            <li><a href="/ping/status">ESP8266 Status</a></li>
-          </ul>
-        </nav>
-        <h1>Status ESP8266</h1>
-        <div id="status-box" style="text-align:center;font-size:1.2em;margin-top:2em;">
-          Ładowanie statusu...
-        </div>
-        <script>
-          fetch("/ping/api/status")
-            .then(res => res.json())
-            .then(data => {
-              const box = document.getElementById("status-box");
-              if (data.status === "online") {
-                box.innerHTML = "<span style='color:green;font-weight:bold;'>ONLINE</span><br>Ostatnio widziany: " + (data.last_seen ? new Date(data.last_seen).toLocaleString("pl-PL") : "-");
-              } else {
-                box.innerHTML = "<span style='color:red;font-weight:bold;'>OFFLINE</span><br>Ostatnio widziany: " + (data.last_seen ? new Date(data.last_seen).toLocaleString("pl-PL") : "-");
-              }
-              box.innerHTML += "<br>RSSI: " + (data.wifi_rssi ?? "-") +
-                 "<br>Free heap: " + (data.free_heap ?? "-") +
-                 "<br>Uptime (s): " + (data.uptime_ms ? Math.floor(data.uptime_ms/1000) : "-");
-            })
-            .catch(() => {
-              document.getElementById("status-box").innerText = "Błąd pobierania statusu!";
-            });
-        </script>
-      </body>
-    </html>
-  `);
-});
-
-function checkDeviceStatusAndSendAlert() {
-  const query = `
-    SELECT device_id, last_seen
-    FROM device_status
-    ORDER BY last_seen DESC
-    LIMIT 1
-  `;
-  db.query(query, async (err, results) => {
-    if (err) {
-      console.error("Błąd serwera przy sprawdzaniu statusu!", err);
-      return;
-    }
-    if (results.length === 0) return;
-    const lastSeen = new Date(results[0].last_seen);
-    const now = new Date();
-    const diff = (now - lastSeen) / (1000 * 60); // minuty
-    const status = diff < 15 ? "online" : "offline";
-
-    if (
-      status === "offline" &&
-      lastAlertSent !== results[0].last_seen.toISOString()
-    ) {
-      try {
-        await sendOfflineAlert(results[0].device_id, results[0].last_seen);
-        lastAlertSent = results[0].last_seen.toISOString();
-        console.log("Wysłano alert mailowy o offline!");
-      } catch (e) {
-        console.error("Błąd wysyłania maila:", e);
-      }
-    }
-  });
-}
 
 module.exports = router;

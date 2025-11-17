@@ -5,7 +5,7 @@ const verifyApiKey = require("../middleware/verifyApiKey");
 const router = express.Router();
 
 router.post("/", verifyApiKey, (req, res) => {
-  const { light_level } = req.body;
+  const light_level = Number(req.body.light_level);
 
   if (!Number.isFinite(light_level)) {
     return res.status(400).send("Niepoprawne dane!");
@@ -17,7 +17,7 @@ router.post("/", verifyApiKey, (req, res) => {
       console.error("Blad podczas zapisu do bazy:", err);
       return res.status(500).send("Blad serwera!");
     }
-    res.status(200).send("Dane zapisane!");
+    res.status(201).send("Dane zapisane!");
   });
 });
 
