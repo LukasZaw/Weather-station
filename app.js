@@ -1,7 +1,6 @@
 const express = require("express");
 const path = require("path");
 
-const apiRoutes = require("./routes/api");
 const dataRoutes = require("./routes/data");
 
 const app = express();
@@ -10,7 +9,6 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 
 // API routes first
-app.use("/api", apiRoutes);
 app.use("/data", dataRoutes);
 
 app.use("/api/ping", require("./routes/ping"));
