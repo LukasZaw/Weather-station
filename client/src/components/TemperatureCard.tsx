@@ -54,8 +54,8 @@ function Stat({
 
 export default function TemperatureCard() {
   const hours = 24;
-  const { data, loading, error } = useBME280Stats(hours, 30_000);
-  const series = useBME280Series(hours, 60_000);
+  const { data, loading, error } = useBME280Stats("temperature", hours, 30_000);
+  const series = useBME280Series("temperature", hours, 15, 60_000);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const chartRef = useRef<Chart | null>(null);
 
@@ -97,7 +97,7 @@ export default function TemperatureCard() {
             fill: true,
             tension: 0.35,
             pointRadius: 0,
-            borderWidth: 2,
+            borderWidth: 2.5,
           },
         ],
       },
@@ -124,7 +124,7 @@ export default function TemperatureCard() {
       chartRef.current = null;
     };
   }, [labels, values]);
-  const current = data?.current.temperature ?? null;
+  const current = data?.current.value ?? null;
   const w = data?.windowHours ?? 24;
   return (
     <section
@@ -162,13 +162,13 @@ export default function TemperatureCard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <Stat
             label="Min"
-            value={data?.min.temperature ?? null}
+            value={data?.min.value ?? null}
             time={data?.min.time ?? null}
             variant="min"
           />
           <Stat
             label="Max"
-            value={data?.max.temperature ?? null}
+            value={data?.max.value ?? null}
             time={data?.max.time ?? null}
             variant="max"
           />

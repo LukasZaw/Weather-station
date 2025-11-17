@@ -1,7 +1,9 @@
 import { useEffect, useCallback, useState, useRef } from "react";
 import WeatherOverview from "../components/WeatherOverview";
 import TemperatureCard from "../components/TemperatureCard";
+import HumidityCard from "../components/HumidityCard";
 import Sidebar from "../components/Sidebar";
+import DailySummaryTable from "../components/DailySummaryTable";
 
 export default function WeatherDashboard() {
   const now = new Date();
@@ -38,7 +40,7 @@ export default function WeatherDashboard() {
     <div className="min-h-screen w-full bg-zinc-900 text-gray-100">
       <Sidebar open={sidebarOpen} onClose={closeSidebar} />
       <div
-        className="mx-auto max-w-6xl px-4 md:px-6 lg:px-8 py-4 md:py-6"
+        className="mx-auto max-w-6xl px-3 md:px-6 lg:px-8 py-2 md:py-3"
         aria-hidden={sidebarOpen ? true : undefined}
       >
         {/* Header */}
@@ -84,15 +86,11 @@ export default function WeatherDashboard() {
           {/* Two smaller cards acting as one large area */}
           <div className="grid grid-cols-2 gap-3 h-full">
             <TemperatureCard />
-            <div className="bg-zinc-800 rounded-xl p-4 shadow-xl">
-              Wilgotność
-            </div>
+            <HumidityCard />
           </div>
 
           {/* Row 2 */}
-          <div className="bg-zinc-800 rounded-xl p-5 shadow-xl min-h-64">
-            Box 3
-          </div>
+          <DailySummaryTable days={5} />
           <div className="bg-zinc-800 rounded-xl p-5 shadow-xl min-h-64">
             Box 4
           </div>

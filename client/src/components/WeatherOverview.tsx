@@ -134,7 +134,7 @@ function Badge({ icon, label }: { icon: React.ReactNode; label: string }) {
 }
 
 export default function WeatherOverview() {
-  const { data, loading, error, reload } = useBME280(30_000);
+  const { data, loading, error } = useBME280(30_000);
   const {
     data: wind,
     loading: windLoading,
@@ -165,12 +165,6 @@ export default function WeatherOverview() {
           <span className="text-gray-300">Pogoda w Częstochowie</span>
           <span className="text-xs text-gray-400">UTC +1</span>
         </div>
-        <button
-          onClick={reload}
-          className="text-xs px-2 py-1 rounded-md bg-zinc-700/60 hover:bg-gray-700 text-gray-200"
-        >
-          Odśwież
-        </button>
       </div>
 
       {/* Main row */}
