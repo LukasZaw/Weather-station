@@ -1,4 +1,5 @@
 import { useEffect, useRef, type JSX } from "react";
+import { NavLink } from "react-router-dom";
 
 export interface SidebarProps {
   open: boolean;
@@ -64,20 +65,25 @@ function SensorsIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-const navItems: Array<{ label: string; href: string; icon?: JSX.Element }> = [
+const navItems: Array<{ label: string; to: string; icon?: JSX.Element }> = [
   {
     label: "Strona główna",
-    href: "/",
+    to: "/",
     icon: <DashboardIcon className="w-7 h-7" />,
   },
   {
     label: "Dane historyczne",
-    href: "#history",
+    to: "/#history",
     icon: <HistoryIcon className="w-7 h-7" />,
   },
   {
     label: "Czujniki",
-    href: "#sensors",
+    to: "/#sensors",
+    icon: <SensorsIcon className="w-7 h-7" />,
+  },
+  {
+    label: "Uptime",
+    to: "/uptime",
     icon: <SensorsIcon className="w-7 h-7" />,
   },
 ];
@@ -124,14 +130,22 @@ export function Sidebar({ open, onClose }: SidebarProps): JSX.Element {
         <nav className="flex-1 overflow-y-auto py-4">
           <ul className="space-y-1 px-3">
             {navItems.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-lg text-gray-200 hover:bg-gray-700/60 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    [
+                      "flex items-center gap-2 rounded-lg px-3 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors",
+                      isActive
+                        ? "bg-gray-700/70 text-white"
+                        : "text-gray-200 hover:bg-gray-700/60",
+                    ].join(" ")
+                  }
                 >
                   {item.icon}
                   <span>{item.label}</span>
-                </a>
+                </NavLink>
               </li>
             ))}
           </ul>

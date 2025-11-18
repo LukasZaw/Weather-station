@@ -1,6 +1,14 @@
 import { type JSX } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
+import UptimePage from "./pages/Uptime";
 
 export default function App(): JSX.Element {
-  return <Dashboard />;
+  return (
+    <Routes>
+      <Route path="/" element={<Dashboard />} />
+      <Route path="/uptime" element={<UptimePage />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
 }

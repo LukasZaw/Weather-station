@@ -148,19 +148,6 @@ router.get("/bme280/stats", (req, res) => {
   });
 });
 
-// MQ135
-router.get("/mq135", (req, res) => {
-  const limit = getLimit(req);
-  const query = `SELECT * FROM mq135_data ORDER BY id DESC LIMIT $1`;
-  db.query(query, [limit], (err, results) => {
-    if (err) {
-      console.error("Blad podczas pobierania danych:", err);
-      return res.status(500).send("Blad serwera!");
-    }
-    res.json(mapRows(results));
-  });
-});
-
 // YL83
 router.get("/yl83", (req, res) => {
   const limit = getLimit(req);
@@ -397,6 +384,69 @@ router.get("/hourly-summary", (req, res) => {
     }
     res.json(rows);
   });
+});
+
+// System status (ostatnie rekordy wszystkich czujników + wiek)
+// GET /data/system-status
+router.get("/system-status", async (req, res) => {
+  try {
+    const q = (sql) =>
+      new Promise((resolve, reject) =>
+        db.query(sql, (err, rows) => (err ? reject(err) : resolve(rows)))
+      );
+
+    const [bme, ane, light, rain] = await Promise.all([
+      q(
+        `SELECT id, temperature, humidity, pressure, timestamp FROM bme280_data ORDER BY id DESC LIMIT 1`
+      ),
+      q(
+        `SELECT id, wind_speed, timestamp FROM anemometer_data ORDER BY id DESC LIMIT 1`
+      ),
+      q(
+        `SELECT id, light_level, timestamp FROM bh1750_data ORDER BY id DESC LIMIT 1`
+      ),
+      q(
+        `SELECT id, is_raining, timestamp FROM yl83_data ORDER BY id DESC LIMIT 1`
+      ),
+    ]);
+
+    function fmt(row) {
+      if (!row || !row.timestamp) return { timestamp: null, ageMinutes: null };
+      const tsUtc = moment.utc(row.timestamp);
+      const tsLocal = tsUtc.clone().tz("Europe/Warsaw");
+      const ageMin = Math.floor((Date.now() - tsUtc.valueOf()) / 60000);
+      return {
+        timestamp: tsLocal.format("YYYY-MM-DD HH:mm:ss"),
+        ageMinutes: ageMin,
+      };
+    }
+
+    const payload = {
+      bme280: bme[0]
+        ? {
+            temperature: bme[0].temperature,
+            humidity: bme[0].humidity,
+            pressure: bme[0].pressure,
+            ...fmt(bme[0]),
+          }
+        : null,
+      anemometer: ane[0]
+        ? { wind_speed: ane[0].wind_speed, ...fmt(ane[0]) }
+        : null,
+      bh1750: light[0]
+        ? { light_level: light[0].light_level, ...fmt(light[0]) }
+        : null,
+      yl83: rain[0]
+        ? { is_raining: rain[0].is_raining, ...fmt(rain[0]) }
+        : null,
+      generated_at: moment().tz("Europe/Warsaw").format("YYYY-MM-DD HH:mm:ss"),
+    };
+
+    res.json(payload);
+  } catch (e) {
+    console.error("Blad system-status:", e);
+    res.status(500).json({ error: "Blad serwera!" });
+  }
 });
 
 module.exports = router;

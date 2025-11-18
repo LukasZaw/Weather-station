@@ -46,7 +46,7 @@ router.post("/", verifyApiKey, (req, res) => {
 });
 
 // Endpoint API zwracający status w JSON
-router.get("/api/status", (req, res) => {
+router.get("/status", (req, res) => {
   const query = `
     SELECT device_id, last_seen, uptime_ms, free_heap, wifi_rssi
     FROM device_status
