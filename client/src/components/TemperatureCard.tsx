@@ -94,7 +94,7 @@ export default function TemperatureCard() {
             data: values as any,
             borderColor: "rgb(244, 63, 94)",
             backgroundColor: gradient,
-            fill: true,
+            fill: { target: "start" },
             tension: 0.35,
             pointRadius: 0,
             borderWidth: 2.5,
@@ -136,6 +136,7 @@ export default function TemperatureCard() {
           <div className="flex items-center gap-2">
             <ThermometerIcon className="w-5 h-5 text-gray-300" />
             <h3 className="text-sm font-medium text-gray-200">Temperatura</h3>
+            {/* Text to the right */}
             <span className="text-[10px] sm:text-xs text-gray-500">
               ostatnie {w}h
             </span>
