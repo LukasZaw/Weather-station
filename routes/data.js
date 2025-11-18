@@ -211,7 +211,7 @@ router.get("/anemometer/max", (req, res) => {
   });
 });
 
-// Daily summary (ostatnie N dni)
+// Daily summary (last N days)
 // GET /data/daily-summary?days=5&sunLux=2000
 router.get("/daily-summary", (req, res) => {
   let days = parseInt(req?.query?.days, 10);
@@ -298,14 +298,14 @@ router.get("/daily-summary", (req, res) => {
 
   db.query(sql, [days, sunLux], (err, rows) => {
     if (err) {
-      console.error("Blad podczas pobierania danych:", err);
+      console.error("Blad podczas pobierania danych (daily-summary):", err);
       return res.status(500).send("Blad serwera!");
     }
     res.json(rows);
   });
 });
 
-// Hourly summary (ostatnie N godzin)
+// Hourly summary (last N hours)
 // GET /data/hourly-summary?hours=5&sunLux=2000
 router.get("/hourly-summary", (req, res) => {
   let hours = parseInt(req?.query?.hours, 10);
@@ -316,78 +316,78 @@ router.get("/hourly-summary", (req, res) => {
   if (!Number.isFinite(sunLux)) sunLux = 2000;
 
   const sql = `
-    WITH bounds AS (
-      SELECT date_trunc('hour', (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Warsaw')) AS now_hour
-    ),
-    hours AS (
-      SELECT now_hour - offs * INTERVAL '1 hour' AS hour
-      FROM bounds, generate_series(0, $1 - 1, 1) AS offs
-    ),
-    bme AS (
-      SELECT date_trunc('hour', (timestamp AT TIME ZONE 'Europe/Warsaw')) AS hour,
-             temperature, humidity, pressure
-      FROM bme280_data
-      WHERE timestamp >= (SELECT now_hour FROM bounds) - $1 * INTERVAL '1 hour'
-    ),
-    bme_agg AS (
-      SELECT hour,
-             ROUND(AVG(temperature)::numeric, 2) AS avg_temp,
-             ROUND(AVG(humidity)::numeric, 2)    AS avg_hum,
-             ROUND(AVG(pressure)::numeric, 2)    AS avg_pres
-      FROM bme
-      GROUP BY hour
-    ),
-    ane AS (
-      SELECT date_trunc('hour', (timestamp AT TIME ZONE 'Europe/Warsaw')) AS hour,
-             wind_speed
-      FROM anemometer_data
-      WHERE timestamp >= (SELECT now_hour FROM bounds) - $1 * INTERVAL '1 hour'
-    ),
-    ane_agg AS (
-      SELECT hour, MAX(wind_speed) AS max_wind
-      FROM ane
-      GROUP BY hour
-    ),
-    light AS (
-      SELECT date_trunc('hour', (timestamp AT TIME ZONE 'Europe/Warsaw')) AS hour,
-             light_level
-      FROM bh1750_data
-      WHERE timestamp >= (SELECT now_hour FROM bounds) - $1 * INTERVAL '1 hour'
-    ),
-    light_agg AS (
-      SELECT hour,
-             1.0 * SUM(CASE WHEN light_level >= $2 THEN 1 ELSE 0 END)
-                 / NULLIF(COUNT(*), 0)          AS sun_hours -- 0..1 h
-      FROM light
-      GROUP BY hour
-    ),
-    rain AS (
-      SELECT date_trunc('hour', (timestamp AT TIME ZONE 'Europe/Warsaw')) AS hour,
-             is_raining
-      FROM yl83_data
-      WHERE timestamp >= (SELECT now_hour FROM bounds) - $1 * INTERVAL '1 hour'
-    ),
-    rain_agg AS (
-      SELECT hour,
-             1.0 * SUM(CASE WHEN is_raining THEN 1 ELSE 0 END)
-                 / NULLIF(COUNT(*), 0)          AS rain_hours -- 0..1 h
-      FROM rain
-      GROUP BY hour
-    )
-    SELECT
-      to_char(h.hour, 'YYYY-MM-DD HH24:00')            AS hour_label,
-      ROUND(b.avg_temp::numeric, 1)                     AS avg_temperature,
-      ROUND(b.avg_hum::numeric, 1)                      AS avg_humidity,
-      ROUND(b.avg_pres::numeric, 1)                     AS avg_pressure,
-      COALESCE(ROUND(l.sun_hours::numeric, 2), 0)       AS sun_hours,
-      COALESCE(ROUND(r.rain_hours::numeric, 2), 0)      AS rain_hours,
-      a.max_wind                                        AS max_wind
-    FROM hours h
-    LEFT JOIN bme_agg   b ON b.hour = h.hour
-    LEFT JOIN ane_agg   a ON a.hour = h.hour
-    LEFT JOIN light_agg l ON l.hour = h.hour
-    LEFT JOIN rain_agg  r ON r.hour = h.hour
-    ORDER BY h.hour DESC;
+      WITH bounds AS (
+        SELECT date_trunc('hour', CURRENT_TIMESTAMP) AS now_hour
+      ),
+      hours AS (
+        SELECT now_hour - offs * INTERVAL '1 hour' AS hour
+        FROM bounds, generate_series(0, $1 - 1, 1) AS offs
+      ),
+      bme AS (
+        SELECT date_trunc('hour', timestamp) AS hour,
+              temperature, humidity, pressure
+        FROM bme280_data
+        WHERE timestamp >= (SELECT now_hour FROM bounds) - $1 * INTERVAL '1 hour'
+      ),
+      bme_agg AS (
+        SELECT hour,
+              ROUND(AVG(temperature)::numeric, 2) AS avg_temp,
+              ROUND(AVG(humidity)::numeric, 2)    AS avg_hum,
+              ROUND(AVG(pressure)::numeric, 2)    AS avg_pres
+        FROM bme
+        GROUP BY hour
+      ),
+      ane AS (
+        SELECT date_trunc('hour', timestamp) AS hour,
+              wind_speed
+        FROM anemometer_data
+        WHERE timestamp >= (SELECT now_hour FROM bounds) - $1 * INTERVAL '1 hour'
+      ),
+      ane_agg AS (
+        SELECT hour, MAX(wind_speed) AS max_wind
+        FROM ane
+        GROUP BY hour
+      ),
+      light AS (
+        SELECT date_trunc('hour', timestamp) AS hour,
+              light_level
+        FROM bh1750_data
+        WHERE timestamp >= (SELECT now_hour FROM bounds) - $1 * INTERVAL '1 hour'
+      ),
+      light_agg AS (
+        SELECT hour,
+              1.0 * SUM(CASE WHEN light_level >= $2 THEN 1 ELSE 0 END)
+                  / NULLIF(COUNT(*), 0)          AS sun_hours
+        FROM light
+        GROUP BY hour
+      ),
+      rain AS (
+        SELECT date_trunc('hour', timestamp) AS hour,
+              is_raining
+        FROM yl83_data
+        WHERE timestamp >= (SELECT now_hour FROM bounds) - $1 * INTERVAL '1 hour'
+      ),
+      rain_agg AS (
+        SELECT hour,
+              1.0 * SUM(CASE WHEN is_raining THEN 1 ELSE 0 END)
+                  / NULLIF(COUNT(*), 0)          AS rain_hours
+        FROM rain
+        GROUP BY hour
+      )
+  SELECT
+        to_char(h.hour + INTERVAL '1 hour', 'YYYY-MM-DD HH24:00')      AS hour_label,
+        ROUND(b.avg_temp::numeric, 1)                AS avg_temperature,
+        ROUND(b.avg_hum::numeric, 1)                 AS avg_humidity,
+        ROUND(b.avg_pres::numeric, 1)                AS avg_pressure,
+        COALESCE(ROUND(l.sun_hours::numeric, 2), 0)  AS sun_hours,
+        COALESCE(ROUND(r.rain_hours::numeric, 2), 0) AS rain_hours,
+        a.max_wind                                   AS max_wind
+  FROM hours h
+  LEFT JOIN bme_agg   b ON b.hour = h.hour
+  LEFT JOIN ane_agg   a ON a.hour = h.hour
+  LEFT JOIN light_agg l ON l.hour = h.hour
+  LEFT JOIN rain_agg  r ON r.hour = h.hour
+  ORDER BY h.hour DESC;
   `;
 
   db.query(sql, [hours, sunLux], (err, rows) => {
