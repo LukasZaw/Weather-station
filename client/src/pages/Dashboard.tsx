@@ -4,6 +4,7 @@ import TemperatureCard from "../components/TemperatureCard";
 import HumidityCard from "../components/HumidityCard";
 import Sidebar from "../components/Sidebar";
 import DailySummaryTable from "../components/DailySummaryTable";
+import HourlySummaryTable from "../components/HourlySummaryTable";
 
 export default function WeatherDashboard() {
   const now = new Date();
@@ -91,9 +92,7 @@ export default function WeatherDashboard() {
 
           {/* Row 2 */}
           <DailySummaryTable days={5} />
-          <div className="bg-zinc-800 rounded-xl p-5 shadow-xl min-h-64">
-            Box 4
-          </div>
+          <HourlySummaryTable hours={5} />
 
           {/* Row 3 */}
           <div className="bg-zinc-800 rounded-xl p-5 shadow-xl min-h-64">
