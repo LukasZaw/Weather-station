@@ -69,25 +69,25 @@ export default function HourlySummaryTable({ hours = 5 }: { hours?: number }) {
                       key={r.hour_label}
                       className="hover:bg-zinc-700/50 transition-colors border-t border-zinc-600/40 "
                     >
-                      <td className="px-2 py-2 font-medium border-r border-zinc-600/40">
+                      <td className="px-3 py-2 font-medium border-r border-zinc-600/40">
                         {formatHour(r.hour_label)}
                       </td>
-                      <td className="px-1 py-2 text-right border-t border-zinc-600/40">
+                      <td className="px-3 py-2 text-right border-t border-zinc-600/40">
                         {r.avg_temperature}
                       </td>
-                      <td className="px-1 py-2 text-right border-t border-zinc-600/40">
+                      <td className="px-3 py-2 text-right border-t border-zinc-600/40">
                         {r.avg_humidity}
                       </td>
-                      <td className="px-1 py-2 text-right border-t border-zinc-600/40">
+                      <td className="px-3 py-2 text-right border-t border-zinc-600/40">
                         {r.avg_pressure}
                       </td>
-                      <td className="px-1 py-2 text-right border-t border-zinc-600/40">
+                      <td className="px-3 py-2 text-right border-t border-zinc-600/40">
                         {r.sun_hours}
                       </td>
-                      <td className="px-1 py-2 text-right border-t border-zinc-600/40">
+                      <td className="px-3 py-2 text-right border-t border-zinc-600/40">
                         {r.rain_hours}
                       </td>
-                      <td className="px-1 py-2 text-right border-t border-zinc-600/40">
+                      <td className="px-3 py-2 text-right border-t border-zinc-600/40">
                         {r.max_wind}
                       </td>
                     </tr>

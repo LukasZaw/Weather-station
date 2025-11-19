@@ -65,6 +65,26 @@ function SensorsIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
+function UptimeIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 20m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+      <path d="M10 20h-6" />
+      <path d="M14 20h6" />
+      <path d="M12 15l-2 -2h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h10a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-3l-2 2z" />
+    </svg>
+  );
+}
+
 const navItems: Array<{ label: string; to: string; icon?: JSX.Element }> = [
   {
     label: "Strona główna",
@@ -84,7 +104,7 @@ const navItems: Array<{ label: string; to: string; icon?: JSX.Element }> = [
   {
     label: "Uptime",
     to: "/uptime",
-    icon: <SensorsIcon className="w-7 h-7" />,
+    icon: <UptimeIcon className="w-7 h-7" />,
   },
 ];
 
@@ -134,14 +154,7 @@ export function Sidebar({ open, onClose }: SidebarProps): JSX.Element {
                 <NavLink
                   to={item.to}
                   onClick={onClose}
-                  className={({ isActive }) =>
-                    [
-                      "flex items-center gap-2 rounded-lg px-3 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors",
-                      isActive
-                        ? "bg-gray-700/70 text-white"
-                        : "text-gray-200 hover:bg-gray-700/60",
-                    ].join(" ")
-                  }
+                  className="flex items-center gap-2 text-gray-200 hover:bg-gray-700/60 rounded-lg px-3 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors"
                 >
                   {item.icon}
                   <span>{item.label}</span>

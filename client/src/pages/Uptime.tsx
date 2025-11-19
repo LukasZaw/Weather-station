@@ -18,8 +18,34 @@ function Badge({ ok }: { ok: boolean }) {
   );
 }
 
+function InfoTooltip({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <span className="relative inline-flex items-center group">
+      {children}
+      <span
+        className="ml-1 inline-flex items-center justify-center w-4 h-4 rounded-full bg-zinc-600 text-xs font-bold text-white cursor-help select-none"
+        aria-label={`Informacja: ${label}`}
+      >
+        ?
+      </span>
+      <span
+        role="tooltip"
+        className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity absolute left-5 bottom-full mt-1 w-52 z-40 bg-zinc-800 text-xs leading-snug p-2 rounded-md shadow border border-zinc-700"
+      >
+        {label}
+      </span>
+    </span>
+  );
+}
+
 export default function UptimePage() {
-  const { data: dev, loading: lDev, error: eDev } = useDeviceStatus(30_000);
+  const { data: dev, loading: lDev, error: eDev } = useDeviceStatus(60_000);
   const { data: sys, loading: lSys, error: eSys } = useSystemStatus(30_000);
 
   // Sidebar
@@ -114,17 +140,23 @@ export default function UptimePage() {
                   <span>{dev.last_seen ? dev.last_seen : "-"}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Uptime (h):</span>
+                  <InfoTooltip label="Czas pracy urządzenia od ostatniego restartu podany w godzinach.">
+                    <span>Uptime (h):</span>
+                  </InfoTooltip>
                   <span>
                     {dev.uptime_ms ? (dev.uptime_ms / 3600000).toFixed(1) : "-"}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span>WiFi RSSI:</span>
+                  <InfoTooltip label="Siła sygnału WiFi (Received Signal Strength Indicator). Wartość bliższa 0 oznacza lepszy sygnał.">
+                    <span>WiFi RSSI:</span>
+                  </InfoTooltip>
                   <span>{dev.wifi_rssi ?? "-"}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Free heap:</span>
+                  <InfoTooltip label="Dostępna pamięć RAM na urządzeniu w bajtach - im więcej, tym stabilniejsza praca oraz brak wycieków pamięci.">
+                    <span>Free heap:</span>
+                  </InfoTooltip>
                   <span>{dev.free_heap ?? "-"}</span>
                 </div>
               </div>

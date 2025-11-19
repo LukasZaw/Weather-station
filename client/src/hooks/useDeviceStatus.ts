@@ -9,7 +9,7 @@ export interface DeviceStatus {
   wifi_rssi?: number | null;
 }
 
-export function useDeviceStatus(refreshMs = 30_000) {
+export function useDeviceStatus(refreshMs = 60_000) {
   const [data, setData] = useState<DeviceStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
