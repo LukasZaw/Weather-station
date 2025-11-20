@@ -2,6 +2,7 @@ import { useEffect, useCallback, useState, useRef } from "react";
 import { useDeviceStatus } from "../hooks/useDeviceStatus";
 import { useSystemStatus } from "../hooks/useSystemStatus";
 import Sidebar from "../components/Sidebar";
+import LastDataIndicator from "../components/LastDataIndicator";
 
 function Badge({ ok }: { ok: boolean }) {
   return (
@@ -103,6 +104,9 @@ export default function UptimePage() {
               </svg>
             </button>
             <h1 className="text-xl font-semibold">Uptime i status czujników</h1>
+          </div>
+          <div className="flex flex-col items-end gap-1">
+            <LastDataIndicator />
           </div>
         </header>
 

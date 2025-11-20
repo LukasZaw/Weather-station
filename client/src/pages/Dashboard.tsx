@@ -5,14 +5,9 @@ import HumidityCard from "../components/HumidityCard";
 import Sidebar from "../components/Sidebar";
 import DailySummaryTable from "../components/DailySummaryTable";
 import HourlySummaryTable from "../components/HourlySummaryTable";
+import LastDataIndicator from "../components/LastDataIndicator";
 
 export default function WeatherDashboard() {
-  const now = new Date();
-  const headerDate = new Intl.DateTimeFormat("pl-PL", {
-    dateStyle: "long",
-    timeStyle: "short",
-  }).format(now);
-
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
 
@@ -76,7 +71,9 @@ export default function WeatherDashboard() {
             </button>
             <h1 className="text-xl font-semibold">Stacja pogodowa</h1>
           </div>
-          <p className="text-sm opacity-80">{headerDate}</p>
+          <div className="flex flex-col items-end gap-1">
+            <LastDataIndicator />
+          </div>
         </header>
 
         {/* Grid Layout */}
