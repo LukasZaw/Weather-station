@@ -4,12 +4,11 @@ const FRESH_MINUTES = 5;
 
 function formatTime(ts: string | null) {
   if (!ts) return "";
-  // Format "YYYY-MM-DD HH:mm:ss"
   const iso = ts.replace(" ", "T");
   const d = new Date(iso);
   return d.toLocaleString("pl-PL", {
     year: "numeric",
-    month: "long",
+    month: "short",
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
@@ -21,29 +20,33 @@ export default function LastDataIndicator() {
   const { data, loading, error } = useBME280(30_000);
   const ts = data?.timestamp ?? null;
 
-  let ageMin: number | null = null;
+  let ageSeconds: number | null = null;
+  let ageMinutes: number | null = null;
   if (ts) {
-    const iso = ts.replace(" ", "T");
-    const d = new Date(iso);
-    ageMin = (Date.now() - d.getTime()) / 60000;
+    const d = new Date(ts.replace(" ", "T"));
+    ageSeconds = (Date.now() - d.getTime()) / 1000;
+    ageMinutes = ageSeconds / 60;
   }
-  const fresh = ageMin !== null && ageMin <= FRESH_MINUTES;
+  const fresh = ageMinutes !== null && ageMinutes <= FRESH_MINUTES;
 
   return (
-    <div className="flex items-center gap-3 text-sm opacity-80">
+    <div className="flex items-center gap-2 text-sm opacity-80">
       <div className="flex flex-col items-end leading-tight">
         {loading && <span>Ładowanie…</span>}
         {error && <span className="text-rose-400">Błąd</span>}
         {!loading && !error && (
           <>
-            <span>{formatTime(ts)}</span>
+            <span className="sm:text-sm text-xs">{formatTime(ts)}</span>
             <span className="text-xs text-zinc-400">
-              {ageMin !== null ? `${Math.floor(ageMin)} min temu` : ""}
+              {ageSeconds !== null
+                ? ageSeconds < 120
+                  ? `${Math.floor(ageSeconds)} sekund temu`
+                  : `${Math.floor(ageMinutes!)} min temu`
+                : ""}
             </span>
           </>
         )}
       </div>
-
       <div
         className={
           "w-1.5 h-9 rounded-sm " +

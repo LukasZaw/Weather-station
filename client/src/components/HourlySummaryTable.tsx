@@ -26,14 +26,14 @@ export default function HourlySummaryTable({ hours = 5 }: { hours?: number }) {
           <table className=" w-full text-xs border border-zinc-900/50">
             <thead className="text-gray-200 font-semibold rounded-lg bg-zinc-800/40 sticky top-0">
               <tr>
-                <th className="text-left px-2 py-2 min-w-12 border-r border-zinc-600/40">
-                  Data
+                <th className="text-left px-1 py-2 min-w-12 border-r border-zinc-600/40">
+                  Godzina
                 </th>
                 <th className="text-right px-2 py-2">Temp [°C]</th>
                 <th className="text-right px-2 py-2">Wilg [%]</th>
                 <th className="text-right px-2 py-2">P [hPa]</th>
-                <th className="text-right px-2 py-2">Słońce [min]</th>
-                <th className="text-right px-2 py-2">Deszcz [min]</th>
+                <th className="text-right px-2 py-2">Słońce [%]</th>
+                <th className="text-right px-2 py-2">Deszcz [%]</th>
                 <th className="text-right px-2 py-2">Wiatr [m/s]</th>
               </tr>
             </thead>
@@ -64,34 +64,44 @@ export default function HourlySummaryTable({ hours = 5 }: { hours?: number }) {
                       </td>
                     </tr>
                   ))
-                : rows.map((r) => (
-                    <tr
-                      key={r.hour_label}
-                      className="hover:bg-zinc-700/50 transition-colors border-t border-zinc-600/40 "
-                    >
-                      <td className="px-3 py-2 font-medium border-r border-zinc-600/40">
-                        {formatHour(r.hour_label)}
-                      </td>
-                      <td className="px-3 py-2 text-right border-t border-zinc-600/40">
-                        {r.avg_temperature}
-                      </td>
-                      <td className="px-3 py-2 text-right border-t border-zinc-600/40">
-                        {r.avg_humidity}
-                      </td>
-                      <td className="px-3 py-2 text-right border-t border-zinc-600/40">
-                        {r.avg_pressure}
-                      </td>
-                      <td className="px-3 py-2 text-right border-t border-zinc-600/40">
-                        {r.sun_hours}
-                      </td>
-                      <td className="px-3 py-2 text-right border-t border-zinc-600/40">
-                        {r.rain_hours}
-                      </td>
-                      <td className="px-3 py-2 text-right border-t border-zinc-600/40">
-                        {r.max_wind}
-                      </td>
-                    </tr>
-                  ))}
+                : rows.map((r) => {
+                    const sunPct =
+                      r.sun_hours == null
+                        ? "-"
+                        : (Number(r.sun_hours) * 100).toFixed(0);
+                    const rainPct =
+                      r.rain_hours == null
+                        ? "-"
+                        : (Number(r.rain_hours) * 100).toFixed(0);
+                    return (
+                      <tr
+                        key={r.hour_label}
+                        className="hover:bg-zinc-700/50 transition-colors border-t border-zinc-600/40 "
+                      >
+                        <td className="px-2 py-2 font-medium border-r border-zinc-600/40">
+                          {formatHour(r.hour_label)}
+                        </td>
+                        <td className="px-2 py-2 text-right border-t border-zinc-600/40">
+                          {r.avg_temperature}
+                        </td>
+                        <td className="px-2 py-2 text-right border-t border-zinc-600/40">
+                          {r.avg_humidity}
+                        </td>
+                        <td className="px-2 py-2 text-right border-t border-zinc-600/40">
+                          {r.avg_pressure}
+                        </td>
+                        <td className="px-2 py-2 text-right border-t border-zinc-600/40">
+                          {`${sunPct}%`}
+                        </td>
+                        <td className="px-2 py-2 text-right border-t border-zinc-600/40">
+                          {`${rainPct}%`}
+                        </td>
+                        <td className="px-2 py-2 text-right border-t border-zinc-600/40">
+                          {r.max_wind}
+                        </td>
+                      </tr>
+                    );
+                  })}
             </tbody>
           </table>
         </div>

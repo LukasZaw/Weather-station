@@ -6,6 +6,7 @@ import Sidebar from "../components/Sidebar";
 import DailySummaryTable from "../components/DailySummaryTable";
 import HourlySummaryTable from "../components/HourlySummaryTable";
 import LastDataIndicator from "../components/LastDataIndicator";
+import Header from "../components/Header";
 
 export default function WeatherDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -40,48 +41,19 @@ export default function WeatherDashboard() {
         aria-hidden={sidebarOpen ? true : undefined}
       >
         {/* Header */}
-        <header className="w-full flex justify-between items-center p-4 bg-zinc-800 rounded-2xl shadow-lg mb-4">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={toggleSidebar}
-              aria-label={sidebarOpen ? "Zamknij menu" : "Otwórz menu"}
-              className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-zinc-700/60 hover:bg-zinc-700 transition-colors"
-              ref={hamburgerRef}
-            >
-              <span className="sr-only">Menu</span>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.5}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-6 h-6 text-gray-200"
-              >
-                {sidebarOpen ? (
-                  <path d="M18 6L6 18M6 6l12 12" />
-                ) : (
-                  <>
-                    <path d="M3 6h18" />
-                    <path d="M3 12h18" />
-                    <path d="M3 18h18" />
-                  </>
-                )}
-              </svg>
-            </button>
-            <h1 className="text-xl font-semibold">Stacja pogodowa</h1>
-          </div>
-          <div className="flex flex-col items-end gap-1">
-            <LastDataIndicator />
-          </div>
-        </header>
+        <Header
+          title="Stacja pogodowa"
+          sidebarOpen={sidebarOpen}
+          onToggleSidebar={toggleSidebar}
+          buttonRef={hamburgerRef}
+          right={<LastDataIndicator />}
+        />
 
         {/* Grid Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           {/* Row 1 */}
           <WeatherOverview />
 
-          {/* Two smaller cards acting as one large area */}
           <div className="grid grid-cols-2 gap-3 h-full">
             <TemperatureCard />
             <HumidityCard />

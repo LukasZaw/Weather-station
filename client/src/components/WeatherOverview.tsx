@@ -32,11 +32,10 @@ function DropletIcon(props: React.SVGProps<SVGSVGElement>) {
       strokeWidth={1.5}
       {...props}
     >
-      <path
-        d="M12 2s7 8 7 12a7 7 0 0 1-14 0c0-4 7-12 7-12z"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M3 7c3 -2 6 -2 9 0s6 2 9 0" />
+      <path d="M3 17c3 -2 6 -2 9 0s6 2 9 0" />
+      <path d="M3 12c3 -2 6 -2 9 0s6 2 9 0" />
     </svg>
   );
 }
@@ -134,17 +133,17 @@ function Badge({ icon, label }: { icon: React.ReactNode; label: string }) {
 }
 
 export default function WeatherOverview() {
-  const { data, loading, error } = useBME280(30_000);
+  const { data, loading, error } = useBME280(60_000);
   const {
     data: wind,
     loading: windLoading,
     error: windError,
-  } = useAnemometer(30_000);
+  } = useAnemometer(60_000);
   const {
     data: light,
     loading: lightLoading,
     error: lightError,
-  } = useBH1750(30_000);
+  } = useBH1750(60_000);
 
   const temperature = data?.temperature ?? null; // °C
   const humidity = data?.humidity ?? null; // %

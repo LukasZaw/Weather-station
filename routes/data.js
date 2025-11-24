@@ -209,78 +209,78 @@ router.get("/daily-summary", (req, res) => {
   if (!Number.isFinite(sunLux)) sunLux = 2000;
 
   const sql = `
-    WITH bounds AS (
-      SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Warsaw')::date AS today
-    ),
-    days AS (
-      SELECT (today - offs) AS day
-      FROM bounds, generate_series(0, $1 - 1, 1) AS offs
-    ),
-    bme AS (
-      SELECT (timestamp AT TIME ZONE 'Europe/Warsaw')::date AS day,
-             temperature, humidity, pressure
-      FROM bme280_data
-      WHERE timestamp >= NOW() - $1 * INTERVAL '1 day'
-    ),
-    bme_agg AS (
-      SELECT day,
-             ROUND(AVG(temperature)::numeric, 2) AS avg_temp,
-             ROUND(AVG(humidity)::numeric, 2)    AS avg_hum,
-             ROUND(AVG(pressure)::numeric, 2)    AS avg_pres
-      FROM bme
-      GROUP BY day
-    ),
-    ane AS (
-      SELECT (timestamp AT TIME ZONE 'Europe/Warsaw')::date AS day,
-             wind_speed
-      FROM anemometer_data
-      WHERE timestamp >= NOW() - $1 * INTERVAL '1 day'
-    ),
-    ane_agg AS (
-      SELECT day, MAX(wind_speed) AS max_wind
-      FROM ane
-      GROUP BY day
-    ),
-    light AS (
-      SELECT (timestamp AT TIME ZONE 'Europe/Warsaw')::date AS day,
-             light_level
-      FROM bh1750_data
-      WHERE timestamp >= NOW() - $1 * INTERVAL '1 day'
-    ),
-    light_agg AS (
-      SELECT day,
-             24.0 * SUM(CASE WHEN light_level >= $2 THEN 1 ELSE 0 END)
-                 / NULLIF(COUNT(*), 0) AS sun_hours
-      FROM light
-      GROUP BY day
-    ),
-    rain AS (
-      SELECT (timestamp AT TIME ZONE 'Europe/Warsaw')::date AS day,
-             is_raining
-      FROM yl83_data
-      WHERE timestamp >= NOW() - $1 * INTERVAL '1 day'
-    ),
-    rain_agg AS (
-      SELECT day,
-             24.0 * SUM(CASE WHEN is_raining THEN 1 ELSE 0 END)
-                 / NULLIF(COUNT(*), 0) AS rain_hours
-      FROM rain
-      GROUP BY day
-    )
-    SELECT
-      to_char(d.day, 'YYYY-MM-DD')                      AS date,
-      ROUND(b.avg_temp::numeric, 1)                     AS avg_temperature,
-      ROUND(b.avg_hum::numeric, 1)                      AS avg_humidity,
-      ROUND(b.avg_pres::numeric, 1)                     AS avg_pressure,
-      ROUND(l.sun_hours::numeric, 2)                    AS sun_hours,
-      ROUND(r.rain_hours::numeric, 2)                   AS rain_hours,
-      a.max_wind                                        AS max_wind
-    FROM days d
-    LEFT JOIN bme_agg   b ON b.day = d.day
-    LEFT JOIN ane_agg   a ON a.day = d.day
-    LEFT JOIN light_agg l ON l.day = d.day
-    LEFT JOIN rain_agg  r ON r.day = d.day
-    ORDER BY d.day DESC;
+      WITH bounds AS (
+        SELECT CURRENT_DATE AS today
+      ),
+      days AS (
+        SELECT (today - offs) AS day
+        FROM bounds, generate_series(0, $1 - 1, 1) AS offs
+      ),
+      bme AS (
+        SELECT timestamp::date AS day,
+              temperature, humidity, pressure
+        FROM bme280_data
+        WHERE timestamp >= NOW() - $1 * INTERVAL '1 day'
+      ),
+      bme_agg AS (
+        SELECT day,
+              ROUND(AVG(temperature)::numeric, 2) AS avg_temp,
+              ROUND(AVG(humidity)::numeric, 2)    AS avg_hum,
+              ROUND(AVG(pressure)::numeric, 2)    AS avg_pres
+        FROM bme
+        GROUP BY day
+      ),
+      ane AS (
+        SELECT timestamp::date AS day,
+              wind_speed
+        FROM anemometer_data
+        WHERE timestamp >= NOW() - $1 * INTERVAL '1 day'
+      ),
+      ane_agg AS (
+        SELECT day, MAX(wind_speed) AS max_wind
+        FROM ane
+        GROUP BY day
+      ),
+      light AS (
+        SELECT timestamp::date AS day,
+              light_level
+        FROM bh1750_data
+        WHERE timestamp >= NOW() - $1 * INTERVAL '1 day'
+      ),
+      light_agg AS (
+        SELECT day,
+              24.0 * SUM(CASE WHEN light_level >= $2 THEN 1 ELSE 0 END)
+                  / NULLIF(COUNT(*), 0) AS sun_hours
+        FROM light
+        GROUP BY day
+      ),
+      rain AS (
+        SELECT timestamp::date AS day,
+              is_raining
+        FROM yl83_data
+        WHERE timestamp >= NOW() - $1 * INTERVAL '1 day'
+      ),
+      rain_agg AS (
+        SELECT day,
+              24.0 * SUM(CASE WHEN is_raining THEN 1 ELSE 0 END)
+                  / NULLIF(COUNT(*), 0) AS rain_hours
+        FROM rain
+        GROUP BY day
+      )
+  SELECT
+        to_char(d.day, 'YYYY-MM-DD')                      AS date,
+        ROUND(b.avg_temp::numeric, 1)                     AS avg_temperature,
+        ROUND(b.avg_hum::numeric, 1)                      AS avg_humidity,
+        ROUND(b.avg_pres::numeric, 1)                     AS avg_pressure,
+        ROUND(l.sun_hours::numeric, 2)                    AS sun_hours,
+        ROUND(r.rain_hours::numeric, 2)                   AS rain_hours,
+        a.max_wind                                        AS max_wind
+  FROM days d
+  LEFT JOIN bme_agg   b ON b.day = d.day
+  LEFT JOIN ane_agg   a ON a.day = d.day
+  LEFT JOIN light_agg l ON l.day = d.day
+  LEFT JOIN rain_agg  r ON r.day = d.day
+  ORDER BY d.day DESC;
   `;
 
   db.query(sql, [days, sunLux], (err, rows) => {

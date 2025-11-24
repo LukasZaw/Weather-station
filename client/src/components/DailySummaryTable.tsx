@@ -42,7 +42,7 @@ export default function DailySummaryTable({ days = 5 }: { days?: number }) {
           <table className=" w-full text-xs border border-zinc-900/50">
             <thead className="text-gray-200 font-semibold rounded-lg bg-zinc-800/40 sticky top-0">
               <tr>
-                <th className="text-left px-2 py-2 min-w-12 border-r border-zinc-600/40">
+                <th className="text-left px-3 py-2 min-w-12 border-r border-zinc-600/40">
                   Data
                 </th>
                 <th className="text-right px-2 py-2">Temp [°C]</th>
@@ -88,22 +88,22 @@ export default function DailySummaryTable({ days = 5 }: { days?: number }) {
                       <td className="px-2 py-2 font-medium border-r border-zinc-600/40">
                         {formatDay(r.date)}
                       </td>
-                      <td className="px-1 py-2 text-right border-t border-zinc-600/40">
+                      <td className="px-2 py-2 text-right border-t border-zinc-600/40">
                         {r.avg_temperature}
                       </td>
-                      <td className="px-1 py-2 text-right border-t border-zinc-600/40">
+                      <td className="px-2 py-2 text-right border-t border-zinc-600/40">
                         {r.avg_humidity}
                       </td>
-                      <td className="px-1 py-2 text-right border-t border-zinc-600/40">
+                      <td className="px-2 py-2 text-right border-t border-zinc-600/40">
                         {r.avg_pressure}
                       </td>
-                      <td className="px-1 py-2 text-right border-t border-zinc-600/40">
+                      <td className="px-2 py-2 text-right border-t border-zinc-600/40">
                         {r.sun_hours}
                       </td>
-                      <td className="px-1 py-2 text-right border-t border-zinc-600/40">
+                      <td className="px-2 py-2 text-right border-t border-zinc-600/40">
                         {r.rain_hours}
                       </td>
-                      <td className="px-1 py-2 text-right border-t border-zinc-600/40">
+                      <td className="px-2 py-2 text-right border-t border-zinc-600/40">
                         {r.max_wind}
                       </td>
                     </tr>
