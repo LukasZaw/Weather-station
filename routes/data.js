@@ -486,6 +486,14 @@ router.get("/raw-series", (req, res) => {
 
   const colExpr = cfg.cols[metric];
   const baseWhere = `timestamp BETWEEN $1 AND $2`;
+
+  // Ustal funkcję agregującą (AVG domyślnie, MAX dla prędkości wiatru)
+  let aggFunc = "AVG";
+  if (sensor === "anemometer" && metric === "wind_speed") {
+    aggFunc = "MAX";
+  }
+  const baseAggregation = `ROUND(${aggFunc}(value)::numeric, 2)::float8 AS v`;
+
   let sql;
   if (bucketMin) {
     sql = `
@@ -497,14 +505,14 @@ router.get("/raw-series", (req, res) => {
       ),
       bucket AS (
         SELECT
-          date_trunc('minute', timestamp) - 
+          date_trunc('minute', timestamp) -
           ((EXTRACT(MINUTE FROM timestamp)::int % $3) * INTERVAL '1 minute') AS b_time,
           value
         FROM raw
       )
       SELECT
         to_char(b_time, 'YYYY-MM-DD HH24:MI:SS') AS t,
-        AVG(value) AS v
+        ${baseAggregation}
       FROM bucket
       GROUP BY b_time
       ORDER BY b_time ASC;
@@ -513,7 +521,7 @@ router.get("/raw-series", (req, res) => {
     sql = `
       SELECT
         to_char(timestamp, 'YYYY-MM-DD HH24:MI:SS') AS t,
-        ${colExpr} AS v
+        ROUND((${colExpr})::numeric, 2)::float8 AS v
       FROM ${cfg.table}
       WHERE ${baseWhere}
       ORDER BY timestamp ASC;

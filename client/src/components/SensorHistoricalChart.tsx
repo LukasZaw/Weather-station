@@ -12,6 +12,8 @@ interface Props {
   error?: string | null;
   onResetZoom?: () => void;
   meta?: React.ReactNode;
+  rangeFrom: Date;
+  rangeTo: Date;
 }
 
 type TimePoint = { x: Date; y: number };
@@ -24,6 +26,8 @@ export default function SensorHistoricalChart({
   error,
   onResetZoom,
   meta,
+  rangeFrom,
+  rangeTo,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const chartRef = useRef<Chart<"line", TimePoint[], unknown> | null>(null);
@@ -38,6 +42,9 @@ export default function SensorHistoricalChart({
     if (!el) return;
     const ctx = el.getContext("2d");
     if (!ctx) return;
+
+    const minDomain = rangeFrom.getTime();
+    const maxDomain = rangeTo.getTime();
 
     if (chartRef.current) {
       chartRef.current.data.datasets[0].data = series.map(toPoint);
@@ -70,7 +77,6 @@ export default function SensorHistoricalChart({
       },
       options: {
         parsing: false,
-        normalized: true,
         responsive: true,
         maintainAspectRatio: false,
         animation: false,
@@ -81,6 +87,9 @@ export default function SensorHistoricalChart({
             time: { tooltipFormat: "yyyy-MM-dd HH:mm:ss" },
             grid: { display: false },
             ticks: { maxRotation: 0 },
+            min: minDomain,
+            max: maxDomain,
+            bounds: "ticks",
           },
           y: {
             grid: { color: "rgba(255,255,255,0.05)" },
@@ -102,9 +111,6 @@ export default function SensorHistoricalChart({
             callbacks: {
               label(ctx) {
                 return `${ctx.parsed.y}`;
-              },
-              afterBody() {
-                return "Scroll = zoom | Drag = pan";
               },
             },
           },

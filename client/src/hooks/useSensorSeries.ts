@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 export interface SensorSeriesPoint {
-  t: string; // ISO / "YYYY-MM-DD HH:mm:ss"
+  t: string;
   v: number;
 }
 export interface SensorSeriesData {
@@ -19,13 +19,11 @@ export function useSensorSeries(
   metric: string,
   from: Date,
   to: Date,
-  bucketMinutes: number | null,
-  refreshMs = 60_000
+  bucketMinutes: number | null
 ) {
   const [data, setData] = useState<SensorSeriesData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const timerRef = useRef<number | null>(null);
 
   async function load(signal?: AbortSignal) {
     try {
@@ -54,14 +52,10 @@ export function useSensorSeries(
   useEffect(() => {
     const ac = new AbortController();
     load(ac.signal);
-    if (refreshMs > 0) {
-      timerRef.current = window.setInterval(() => load(), refreshMs);
-    }
     return () => {
       ac.abort();
-      if (timerRef.current) window.clearInterval(timerRef.current);
     };
-  }, [sensor, metric, from.getTime(), to.getTime(), bucketMinutes, refreshMs]);
+  }, [sensor, metric, from.getTime(), to.getTime(), bucketMinutes]);
 
   return { data, loading, error, reload: () => load() } as const;
 }

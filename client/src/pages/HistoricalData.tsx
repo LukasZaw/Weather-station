@@ -13,9 +13,9 @@ const RANGE_PRESETS = [
 ];
 
 function autoBucketMinutes(hours: number): number | null {
-  if (hours <= 12) return 1;
+  if (hours <= 12) return 2;
   if (hours <= 24) return 5;
-  if (hours <= 24 * 7) return 15;
+  if (hours <= 24 * 7) return 20;
   return 60;
 }
 
@@ -90,6 +90,8 @@ export default function HistoricalDataPage() {
             loading={temp.loading}
             error={temp.error}
             color="rgb(244, 63, 94)"
+            rangeFrom={from}
+            rangeTo={to}
           />
           <SensorHistoricalChart
             title="Wilgotność"
@@ -97,6 +99,8 @@ export default function HistoricalDataPage() {
             loading={hum.loading}
             error={hum.error}
             color="rgb(56, 189, 248)"
+            rangeFrom={from}
+            rangeTo={to}
           />
           <SensorHistoricalChart
             title="Ciśnienie"
@@ -104,6 +108,8 @@ export default function HistoricalDataPage() {
             loading={pres.loading}
             error={pres.error}
             color="rgb(168, 85, 247)"
+            rangeFrom={from}
+            rangeTo={to}
           />
           <SensorHistoricalChart
             title="Wiatr"
@@ -111,6 +117,8 @@ export default function HistoricalDataPage() {
             loading={wind.loading}
             error={wind.error}
             color="rgb(234, 179, 8)"
+            rangeFrom={from}
+            rangeTo={to}
           />
           <SensorHistoricalChart
             title="Światło"
@@ -118,6 +126,8 @@ export default function HistoricalDataPage() {
             loading={light.loading}
             error={light.error}
             color="rgb(34, 197, 94)"
+            rangeFrom={from}
+            rangeTo={to}
           />
           <SensorHistoricalChart
             title="Deszcz (0/1)"
@@ -125,6 +135,8 @@ export default function HistoricalDataPage() {
             loading={rain.loading}
             error={rain.error}
             color="rgb(59, 130, 246)"
+            rangeFrom={from}
+            rangeTo={to}
           />
         </div>
       </div>
