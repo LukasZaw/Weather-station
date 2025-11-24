@@ -449,4 +449,92 @@ router.get("/system-status", async (req, res) => {
   }
 });
 
+// Raw series data (bez agregacji)
+// GET /data/raw-series?sensor=bme280&metric=temperature&from=2023-01-01T00:00:00Z&to=2023-01-02T00:00:00Z&bucket=15
+router.get("/raw-series", (req, res) => {
+  const { sensor, metric, from, to, bucket } = req.query;
+  if (!sensor || !metric || !from || !to) {
+    return res
+      .status(400)
+      .json({ error: "Brak parametru sensor/metric/from/to" });
+  }
+  const bucketMin = bucket ? parseInt(bucket, 10) : null;
+
+  // Mapowanie tabel
+  const tableMap = {
+    bme280: {
+      table: "bme280_data",
+      cols: {
+        temperature: "temperature",
+        humidity: "humidity",
+        pressure: "pressure",
+      },
+    },
+    anemometer: {
+      table: "anemometer_data",
+      cols: { wind_speed: "wind_speed" },
+    },
+    bh1750: { table: "bh1750_data", cols: { light_level: "light_level" } },
+    yl83: {
+      table: "yl83_data",
+      cols: { is_raining: "CASE WHEN is_raining THEN 1 ELSE 0 END" },
+    },
+  };
+  const cfg = tableMap[sensor];
+  if (!cfg || !cfg.cols[metric])
+    return res.status(400).json({ error: "Nieprawidłowy sensor" });
+
+  const colExpr = cfg.cols[metric];
+  const baseWhere = `timestamp BETWEEN $1 AND $2`;
+  let sql;
+  if (bucketMin) {
+    sql = `
+      WITH raw AS (
+        SELECT timestamp, ${colExpr} AS value
+        FROM ${cfg.table}
+        WHERE ${baseWhere}
+        ORDER BY timestamp ASC
+      ),
+      bucket AS (
+        SELECT
+          date_trunc('minute', timestamp) - 
+          ((EXTRACT(MINUTE FROM timestamp)::int % $3) * INTERVAL '1 minute') AS b_time,
+          value
+        FROM raw
+      )
+      SELECT
+        to_char(b_time, 'YYYY-MM-DD HH24:MI:SS') AS t,
+        AVG(value) AS v
+      FROM bucket
+      GROUP BY b_time
+      ORDER BY b_time ASC;
+    `;
+  } else {
+    sql = `
+      SELECT
+        to_char(timestamp, 'YYYY-MM-DD HH24:MI:SS') AS t,
+        ${colExpr} AS v
+      FROM ${cfg.table}
+      WHERE ${baseWhere}
+      ORDER BY timestamp ASC;
+    `;
+  }
+
+  db.query(sql, bucketMin ? [from, to, bucketMin] : [from, to], (err, rows) => {
+    if (err) {
+      console.error("raw-series error", err);
+      return res.status(500).json({ error: "Błąd serwera" });
+    }
+    res.json({
+      sensor,
+      metric,
+      from,
+      to,
+      bucket: bucketMin,
+      rawCount: rows.length,
+      points: rows,
+    });
+  });
+});
+
 module.exports = router;

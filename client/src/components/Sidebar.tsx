@@ -93,7 +93,7 @@ const navItems: Array<{ label: string; to: string; icon?: JSX.Element }> = [
   },
   {
     label: "Dane historyczne",
-    to: "/#history",
+    to: "/historical",
     icon: <HistoryIcon className="w-7 h-7" />,
   },
   {
