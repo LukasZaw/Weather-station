@@ -45,26 +45,6 @@ function HistoryIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-function SensorsIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
-      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-      <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
-      <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-      <path d="M13.41 10.59l2.59 -2.59" />
-      <path d="M7 12a5 5 0 0 1 5 -5" />
-    </svg>
-  );
-}
-
 function UptimeIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
@@ -85,6 +65,24 @@ function UptimeIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
+function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className="w-4 h-4 opacity-80"
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        fillRule="evenodd"
+        d="M12 .5C5.648.5.5 5.648.5 12c0 5.086 3.292 9.395 7.868 10.918.575.107.787-.248.787-.553 0-.273-.01-1.177-.016-2.136-3.2.696-3.875-1.355-3.875-1.355-.523-1.33-1.277-1.685-1.277-1.685-1.044-.714.079-.7.079-.7 1.155.081 1.764 1.187 1.764 1.187 1.028 1.762 2.696 1.253 3.352.957.104-.744.402-1.253.73-1.541-2.555-.292-5.238-1.277-5.238-5.685 0-1.255.45-2.282 1.186-3.087-.119-.293-.515-1.473.112-3.07 0 0 .967-.31 3.17 1.18a11.07 11.07 0 0 1 2.886-.388c.979.004 1.966.132 2.886.388 2.2-1.49 3.165-1.18 3.165-1.18.628 1.597.232 2.777.114 3.07.74.805 1.184 1.832 1.184 3.087 0 4.42-2.689 5.389-5.253 5.676.413.356.78 1.056.78 2.13 0 .901-.014 1.628-.014 1.85 0 .308.207.667.794.552C20.213 21.39 23.5 17.08 23.5 12 23.5 5.648 18.352.5 12 .5Z"
+        clipRule="evenodd"
+      />
+    </svg>
+  );
+}
+
 const navItems: Array<{ label: string; to: string; icon?: JSX.Element }> = [
   {
     label: "Strona główna",
@@ -95,11 +93,6 @@ const navItems: Array<{ label: string; to: string; icon?: JSX.Element }> = [
     label: "Dane historyczne",
     to: "/historical",
     icon: <HistoryIcon className="w-7 h-7" />,
-  },
-  {
-    label: "Czujniki",
-    to: "/#sensors",
-    icon: <SensorsIcon className="w-7 h-7" />,
   },
   {
     label: "Uptime",
@@ -163,6 +156,19 @@ export function Sidebar({ open, onClose }: SidebarProps): JSX.Element {
             ))}
           </ul>
         </nav>
+        {/* Author Section */}
+        <div className="px-5 py-4 border-t border-gray-700/40">
+          <p className="text-sm font-semibold text-gray-200 mb-1">Autor</p>
+          <a
+            href="https://github.com/LukasZaw"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1"
+          >
+            <GithubIcon />
+            github.com/LukasZaw
+          </a>
+        </div>
         <div className="px-5 py-3 text-sm text-gray-400 border-t border-gray-700/40">
           © {new Date().getFullYear()} Stacja pogodowa
         </div>

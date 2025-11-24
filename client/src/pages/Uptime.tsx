@@ -48,7 +48,7 @@ function InfoTooltip({
 
 export default function UptimePage() {
   const { data: dev, loading: lDev, error: eDev } = useDeviceStatus(60_000);
-  const { data: sys, loading: lSys, error: eSys } = useSystemStatus(30_000);
+  const { data: sys, loading: lSys, error: eSys } = useSystemStatus(60_000);
 
   // Sidebar
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -152,7 +152,10 @@ export default function UptimePage() {
                 </div>
                 <div className="flex justify-between">
                   <span>Auto odświeżanie:</span>
-                  <span>30s</span>
+                  <span>60s</span>
+                </div>
+                <div className="flex justify-between">
+                  <span></span>
                 </div>
               </div>
             ) : null}
