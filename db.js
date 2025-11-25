@@ -5,7 +5,7 @@ const pool = new Pool(
   process.env.DATABASE_URL
     ? {
         connectionString: process.env.DATABASE_URL,
-        ssl: { rejectUnauthorized: false }, // Heroku PG wymaga SSL
+        ssl: { rejectUnauthorized: false }, // Heroku PG requires SSL
       }
     : {
         host: process.env.PG_HOST || "localhost",
@@ -16,20 +16,20 @@ const pool = new Pool(
       }
 );
 
-// opcjonalny test połączenia
+// Connection test
 pool.connect((err, client, release) => {
   if (err) {
-    console.error("Błąd połączenia z bazą danych:", err);
+    console.error("Error connecting to the database:", err);
   } else {
-    console.log("Połączenie z PostgreSQL nawiązane!");
+    console.log("Connected to the database successfully.");
   }
   release && release();
 });
 
-// Utrzymaj kompatybilne API z mysql: db.query(sql, params, cb) -> cb(err, rows)
+// Maintain compatible API with mysql: db.query(sql, params, cb) -> cb(err, rows)
 module.exports = {
   query: (text, params, cb) => {
-    // pozwala wołać db.query(sql, cb) bez params
+    // allows calling db.query(sql, cb) without params
     if (typeof params === "function") {
       cb = params;
       params = [];

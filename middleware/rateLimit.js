@@ -1,6 +1,9 @@
 const rateLimit = require("express-rate-limit");
 const slowDown = require("express-slow-down");
 
+const WINDOW_MINUTES = Number(process.env.RL_WINDOW_MINUTES || 5);
+const WINDOW_MS = WINDOW_MINUTES * 60_000;
+
 function createLimiter(options) {
   return rateLimit({
     windowMs: options.windowMs,
@@ -19,21 +22,22 @@ function createLimiter(options) {
   });
 }
 
-function createSlowdown(windowMs = 15 * 60_000, delayAfter = 100) {
+function createSlowdown(delayAfter = 50) {
   return slowDown({
-    windowMs,
+    windowMs: WINDOW_MS,
     delayAfter,
-    delayMs: (used) => (used - delayAfter) * 300,
+    delayMs: (used) => (used - delayAfter) * 100,
     maxDelayMs: 2000,
   });
 }
 
 const globalLimiter = createLimiter({
-  windowMs: 15 * 60_000,
+  windowMs: WINDOW_MS,
   max: Number(process.env.RL_GLOBAL_MAX || 500),
 });
+
 const apiReadLimiter = createLimiter({
-  windowMs: 15 * 60_000,
+  windowMs: WINDOW_MS,
   max: Number(process.env.RL_READ_MAX || 120),
 });
 

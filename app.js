@@ -30,7 +30,7 @@ app.use(createSlowdown());
 
 app.use("/data", apiReadLimiter);
 
-// API routes first
+// Data and API routes
 app.use("/data", dataRoutes);
 app.use("/api/ping", require("./routes/ping"));
 app.use("/api/bh1750", require("./routes/bh1750"));
