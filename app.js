@@ -1,16 +1,37 @@
 const express = require("express");
 const path = require("path");
+const helmet = require("helmet");
+const {
+  globalLimiter,
+  apiReadLimiter,
+  createSlowdown,
+} = require("./middleware/rateLimit");
 
 const dataRoutes = require("./routes/data");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Heroku proxy
+app.set("trust proxy", 1);
+
 app.use(express.json());
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+  })
+);
+app.disable("x-powered-by");
+app.set("etag", false);
+
+// Global slowdown + limit
+app.use(globalLimiter);
+app.use(createSlowdown());
+
+app.use("/data", apiReadLimiter);
 
 // API routes first
 app.use("/data", dataRoutes);
-
 app.use("/api/ping", require("./routes/ping"));
 app.use("/api/bh1750", require("./routes/bh1750"));
 app.use("/api/bme280", require("./routes/bme280"));
@@ -22,7 +43,7 @@ app.use(["/api", "/data"], (req, res) =>
   res.status(404).json({ error: "Not found" })
 );
 
-// Serve SPA from client/dist in production, serve legacy public in development
+// Serve SPA from client/dist in production
 if (process.env.NODE_ENV === "production") {
   app.use(express.static(path.join(__dirname, "client", "dist")));
   // fallback to index.html for client-side routing
@@ -30,7 +51,7 @@ if (process.env.NODE_ENV === "production") {
     res.sendFile(path.join(__dirname, "client", "dist", "index.html"));
   });
 } else {
-  // local/dev: keep serving public for backwards compatibility
+  // local/dev only
   app.use(express.static(path.join(__dirname, "public")));
 }
 
