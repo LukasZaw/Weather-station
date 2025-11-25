@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import Chart from "chart.js/auto";
 import "chartjs-adapter-date-fns";
 import zoomPlugin from "chartjs-plugin-zoom";
+import { pl } from "date-fns/locale";
 Chart.register(zoomPlugin);
 
 interface Props {
@@ -21,7 +22,7 @@ type TimePoint = { x: Date; y: number };
 export default function SensorHistoricalChart({
   title,
   series,
-  color = "rgb(56 189 248)",
+  color = "rgb(55 190 250)",
   loading,
   error,
   onResetZoom,
@@ -84,7 +85,17 @@ export default function SensorHistoricalChart({
         scales: {
           x: {
             type: "time",
-            time: { tooltipFormat: "yyyy-MM-dd HH:mm:ss" },
+
+            adapters: { date: { locale: pl } },
+            time: {
+              tooltipFormat: "d MMM yyyy, HH:mm",
+              displayFormats: {
+                minute: "H:mm",
+                hour: "H:mm",
+                day: "d MMM",
+                month: "LLL yyyy",
+              },
+            },
             grid: { display: false },
             ticks: { maxRotation: 0 },
             min: minDomain,

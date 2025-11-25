@@ -58,7 +58,7 @@ function Stat({
 
 export default function HumidityCard() {
   const hours = 24;
-  const { data, loading, error } = useBME280Stats("humidity", hours, 30_000);
+  const { data, loading, error } = useBME280Stats("humidity", hours, 60_000);
   const series = useBME280Series("humidity", hours, 15, 60_000);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const chartRef = useRef<Chart | null>(null);

@@ -54,7 +54,7 @@ function Stat({
 
 export default function TemperatureCard() {
   const hours = 24;
-  const { data, loading, error } = useBME280Stats("temperature", hours, 30_000);
+  const { data, loading, error } = useBME280Stats("temperature", hours, 60_000);
   const series = useBME280Series("temperature", hours, 15, 60_000);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const chartRef = useRef<Chart | null>(null);

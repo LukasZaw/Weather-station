@@ -10,13 +10,15 @@ const RANGE_PRESETS = [
   { label: "24h", hours: 24 },
   { label: "7d", hours: 24 * 7 },
   { label: "30d", hours: 24 * 30 },
+  { label: "60d", hours: 24 * 60 },
 ];
 
 function autoBucketMinutes(hours: number): number | null {
   if (hours <= 12) return 2;
   if (hours <= 24) return 5;
   if (hours <= 24 * 7) return 20;
-  return 60;
+  if (hours <= 24 * 30) return 60;
+  return 120;
 }
 
 export default function HistoricalDataPage() {
@@ -89,7 +91,7 @@ export default function HistoricalDataPage() {
             series={temp.data?.points ?? []}
             loading={temp.loading}
             error={temp.error}
-            color="rgb(244, 63, 94)"
+            color="rgb(250, 65, 95)"
             rangeFrom={from}
             rangeTo={to}
           />
@@ -98,7 +100,7 @@ export default function HistoricalDataPage() {
             series={hum.data?.points ?? []}
             loading={hum.loading}
             error={hum.error}
-            color="rgb(56, 189, 248)"
+            color="rgb(55, 190, 250)"
             rangeFrom={from}
             rangeTo={to}
           />
@@ -107,7 +109,7 @@ export default function HistoricalDataPage() {
             series={pres.data?.points ?? []}
             loading={pres.loading}
             error={pres.error}
-            color="rgb(168, 85, 247)"
+            color="rgb(170, 85, 250)"
             rangeFrom={from}
             rangeTo={to}
           />
@@ -116,7 +118,7 @@ export default function HistoricalDataPage() {
             series={wind.data?.points ?? []}
             loading={wind.loading}
             error={wind.error}
-            color="rgb(234, 179, 8)"
+            color="rgb(235, 180, 10)"
             rangeFrom={from}
             rangeTo={to}
           />
@@ -125,7 +127,7 @@ export default function HistoricalDataPage() {
             series={light.data?.points ?? []}
             loading={light.loading}
             error={light.error}
-            color="rgb(34, 197, 94)"
+            color="rgb(35, 200, 95)"
             rangeFrom={from}
             rangeTo={to}
           />
@@ -134,7 +136,7 @@ export default function HistoricalDataPage() {
             series={rain.data?.points ?? []}
             loading={rain.loading}
             error={rain.error}
-            color="rgb(59, 130, 246)"
+            color="rgb(60, 130, 245)"
             rangeFrom={from}
             rangeTo={to}
           />
