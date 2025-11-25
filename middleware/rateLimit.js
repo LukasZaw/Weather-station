@@ -8,6 +8,8 @@ function createLimiter(options) {
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: "Too many requests" },
+    skipSuccessfulRequests: false,
+    skipFailedRequests: false,
     handler: (req, res, _next, opts) => {
       console.warn(
         `[RATE_LIMIT] ip=${req.ip} path=${req.originalUrl} limit=${opts.max}`
@@ -17,7 +19,7 @@ function createLimiter(options) {
   });
 }
 
-function createSlowdown(windowMs = 60_000, delayAfter = 100) {
+function createSlowdown(windowMs = 15 * 60_000, delayAfter = 100) {
   return slowDown({
     windowMs,
     delayAfter,
@@ -27,12 +29,12 @@ function createSlowdown(windowMs = 60_000, delayAfter = 100) {
 }
 
 const globalLimiter = createLimiter({
-  windowMs: 60_000,
+  windowMs: 15 * 60_000,
   max: Number(process.env.RL_GLOBAL_MAX || 500),
 });
 const apiReadLimiter = createLimiter({
-  windowMs: 60_000,
-  max: Number(process.env.RL_READ_MAX || 150),
+  windowMs: 15 * 60_000,
+  max: Number(process.env.RL_READ_MAX || 120),
 });
 
 module.exports = {
