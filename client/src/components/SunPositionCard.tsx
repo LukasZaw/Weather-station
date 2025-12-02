@@ -84,11 +84,11 @@ export default function SunPositionCard() {
   const calc = useMemo(() => {
     const times = SunCalc.getTimes(now, LAT, LON);
     const pos = SunCalc.getPosition(now, LAT, LON); // altitude (rad), azimuth (rad)
-    const altitudeDeg = pos.altitude * (180 / Math.PI);
+    let altitudeDeg = pos.altitude * (180 / Math.PI);
     const azimuthDeg = (pos.azimuth * 180) / Math.PI;
     const daylight = altitudeDeg > 0;
 
-    // Use reading from BH1750 and fixed maximum
+    // BH1750 and fixed maximum
     const measuredLux = data?.light_level ?? null;
     const rel =
       measuredLux !== null && MAX_LUX > 0
