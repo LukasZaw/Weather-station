@@ -8,6 +8,7 @@ import HourlySummaryTable from "../components/HourlySummaryTable";
 import LastDataIndicator from "../components/LastDataIndicator";
 import Header from "../components/Header";
 import SunPositionCard from "../components/SunPositionCard";
+import ComfortMetricsCard from "../components/ComfortMetricsCard";
 
 export default function WeatherDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -66,9 +67,7 @@ export default function WeatherDashboard() {
 
           {/* Row 3 */}
           <SunPositionCard />
-          <div className="bg-zinc-800 rounded-xl p-5 shadow-xl min-h-64">
-            Box 6
-          </div>
+          <ComfortMetricsCard />
         </div>
       </div>
     </div>
