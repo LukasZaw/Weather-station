@@ -9,6 +9,7 @@ import LastDataIndicator from "../components/LastDataIndicator";
 import Header from "../components/Header";
 import SunPositionCard from "../components/SunPositionCard";
 import ComfortMetricsCard from "../components/ComfortMetricsCard";
+import Seo from "../components/Seo";
 
 export default function WeatherDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -37,6 +38,11 @@ export default function WeatherDashboard() {
 
   return (
     <div className="min-h-screen w-full bg-zinc-900 text-gray-100">
+      <Seo
+        title="Stacja pogodowa Częstochowa"
+        description="Aktualne pomiary ze stacji pogodowej z Częstochowy: temperatura, wilgotność, ciśnienie, wiatr, opady, nasłonecznienie oraz podsumowania godzinowe i dzienne."
+        canonicalPath="/"
+      />
       <Sidebar open={sidebarOpen} onClose={closeSidebar} />
       <div
         className="mx-auto max-w-6xl px-3 md:px-6 lg:px-8 py-2 md:py-3"
@@ -44,12 +50,25 @@ export default function WeatherDashboard() {
       >
         {/* Header */}
         <Header
-          title="Stacja pogodowa"
+          title="Pogoda Częstochowa - stacja pogodowa"
           sidebarOpen={sidebarOpen}
           onToggleSidebar={toggleSidebar}
           buttonRef={hamburgerRef}
           right={<LastDataIndicator />}
         />
+
+        <div className="mb-4 text-sm text-zinc-300 space-y-1">
+          <p>
+            Pogoda Częstochowa na żywo - ta stacja pogodowa mierzy temperaturę,
+            wilgotność, ciśnienie, prędkość wiatru, opady deszczu i
+            nasłonecznienie w czasie rzeczywistym.
+          </p>
+          <p>
+            Serwis jest przeznaczony dla mieszkańców Częstochowy, pasjonatów
+            meteo oraz osób, które potrzebują aktualnych danych pogodowych do
+            codziennego planowania.
+          </p>
+        </div>
 
         {/* Grid Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
