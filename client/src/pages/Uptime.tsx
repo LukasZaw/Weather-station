@@ -4,7 +4,6 @@ import { useSystemStatus } from "../hooks/useSystemStatus";
 import Sidebar from "../components/Sidebar";
 import LastDataIndicator from "../components/LastDataIndicator";
 import Header from "../components/Header";
-import Seo from "../components/Seo";
 
 function Badge({ ok }: { ok: boolean }) {
   return (
@@ -69,11 +68,6 @@ export default function UptimePage() {
 
   return (
     <div className="min-h-screen w-full bg-zinc-900 text-gray-100">
-      <Seo
-        title="Uptime i status czujników"
-        description="Status działania stacji pogodowej i czujników, uptime urządzenia oraz świeżość ostatnich odczytów z sensorów."
-        canonicalPath="/uptime"
-      />
       <Sidebar open={sidebarOpen} onClose={closeSidebar} />
 
       <div
@@ -82,25 +76,12 @@ export default function UptimePage() {
       >
         {/* Header jak w Dashboard */}
         <Header
-          title="Uptime i status czujników - pogoda Częstochowa"
+          title="Uptime i status czujników"
           sidebarOpen={sidebarOpen}
           onToggleSidebar={toggleSidebar}
           buttonRef={hamburgerRef}
           right={<LastDataIndicator />}
         />
-
-        <div className="mb-4 text-sm text-zinc-300 space-y-1">
-          <p>
-            Tutaj monitorujesz, czy stacja pogodowa w Częstochowie oraz
-            poszczególne czujniki działają poprawnie i jak świeże są ostatnie
-            odczyty.
-          </p>
-          <p>
-            Informacje o uptime, sygnale Wi-Fi i kondycji sensorów pomagają
-            wychwycić problemy techniczne zanim zaczną wpływać na jakość
-            prezentowanych danych pogodowych.
-          </p>
-        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 ">
           <section className="rounded-xl p-5 shadow-xl bg-zinc-800 border border-white/5 backdrop-blur">
@@ -213,9 +194,9 @@ export default function UptimePage() {
                         row: sys.bme280,
                         values: sys.bme280
                           ? `${sys.bme280.temperature.toFixed(
-                              1,
+                              1
                             )}°C / ${sys.bme280.humidity.toFixed(
-                              0,
+                              0
                             )}% / ${sys.bme280.pressure.toFixed(0)} hPa`
                           : "-",
                       },

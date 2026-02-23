@@ -4,7 +4,6 @@ import Header from "../components/Header";
 import LastDataIndicator from "../components/LastDataIndicator";
 import SensorHistoricalChart from "../components/SensorHistoricalChart";
 import { useSensorSeries } from "../hooks/useSensorSeries";
-import Seo from "../components/Seo";
 
 const RANGE_PRESETS = [
   { label: "12h", hours: 12 },
@@ -51,36 +50,18 @@ export default function HistoricalDataPage() {
 
   return (
     <div className="min-h-screen w-full bg-zinc-900 text-gray-100">
-      <Seo
-        title="Dane historyczne pogody Częstochowa"
-        description="Wykresy danych historycznych ze stacji pogodowej w Częstochowie: temperatura, wilgotność, ciśnienie, wiatr, światło i opady w wybranym zakresie czasu."
-        canonicalPath="/historical"
-      />
       <Sidebar open={sidebarOpen} onClose={closeSidebar} />
       <div
         className="mx-auto max-w-6xl px-3 md:px-6 lg:px-8 py-2 md:py-3"
         aria-hidden={sidebarOpen ? true : undefined}
       >
         <Header
-          title="Dane historyczne pogody - Częstochowa"
+          title="Dane historyczne"
           sidebarOpen={sidebarOpen}
           onToggleSidebar={toggleSidebar}
           buttonRef={hamburgerRef}
           right={<LastDataIndicator />}
         />
-
-        <div className="mb-4 text-sm text-zinc-300 space-y-1">
-          <p>
-            W tym widoku zobaczysz dane historyczne pogody dla Częstochowy -
-            temperaturę, wilgotność, ciśnienie, wiatr, światło i opady w
-            wybranym przedziale czasu.
-          </p>
-          <p>
-            Wykresy pomagają porównywać dni między sobą, analizować okresy
-            upałów, opadów czy silnego wiatru oraz lepiej planować aktywności w
-            oparciu o rzeczywiste dane pogodowe.
-          </p>
-        </div>
 
         {/* Range presets */}
         <div className="mb-4 flex flex-wrap gap-2 items-center">
