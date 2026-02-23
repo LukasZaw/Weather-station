@@ -1,4 +1,5 @@
 import { useEffect, useCallback, useState, useRef } from "react";
+import { Link } from "react-router-dom";
 import { useDeviceStatus } from "../hooks/useDeviceStatus";
 import { useSystemStatus } from "../hooks/useSystemStatus";
 import Sidebar from "../components/Sidebar";
@@ -194,9 +195,9 @@ export default function UptimePage() {
                         row: sys.bme280,
                         values: sys.bme280
                           ? `${sys.bme280.temperature.toFixed(
-                              1
+                              1,
                             )}°C / ${sys.bme280.humidity.toFixed(
-                              0
+                              0,
                             )}% / ${sys.bme280.pressure.toFixed(0)} hPa`
                           : "-",
                       },
@@ -259,6 +260,113 @@ export default function UptimePage() {
             </div>
           </section>
         </div>
+
+        <section className="mt-4 bg-zinc-800 rounded-2xl shadow-lg border border-white/5 p-5">
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-sm font-semibold">O uptime i statusie</h2>
+              <p className="text-sm text-zinc-300 leading-relaxed">
+                Ta podstrona pokazuje stan urządzenia oraz świeżość ostatnich
+                odczytów z czujników. Dane odświeżają się automatycznie co 60
+                sekund, a „wiek” odczytu jest podany w minutach.
+              </p>
+              <p className="text-sm text-zinc-300 leading-relaxed">
+                Jeśli chcesz zobaczyć aktualne warunki, przejdź na{" "}
+                <Link
+                  to="/"
+                  className="text-emerald-300 hover:text-emerald-200 underline underline-offset-2"
+                >
+                  stronę główną
+                </Link>
+                . Wykresy i porównanie w czasie znajdziesz w{" "}
+                <Link
+                  to="/historical"
+                  className="text-emerald-300 hover:text-emerald-200 underline underline-offset-2"
+                >
+                  danych historycznych
+                </Link>
+                .
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <h2 className="text-sm font-semibold">FAQ</h2>
+
+              <div className="space-y-2 text-sm text-zinc-300">
+                <details className="group rounded-xl border border-zinc-700/60 bg-zinc-900/30 px-4 py-3">
+                  <summary className="flex cursor-pointer items-center justify-between gap-3 text-zinc-200 font-medium select-none [&::-webkit-details-marker]:hidden">
+                    <span>Co oznacza status OK / STALE?</span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4 text-zinc-400 transition-transform group-open:rotate-180"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </summary>
+                  <div className="mt-2 text-zinc-300 leading-relaxed">
+                    OK oznacza świeży odczyt, a STALE — zbyt stary. Aktualnie
+                    przyjmuję próg 10 minut: jeśli „Wiek (min)” przekracza 10,
+                    status może pokazać STALE.
+                  </div>
+                </details>
+
+                <details className="group rounded-xl border border-zinc-700/60 bg-zinc-900/30 px-4 py-3">
+                  <summary className="flex cursor-pointer items-center justify-between gap-3 text-zinc-200 font-medium select-none [&::-webkit-details-marker]:hidden">
+                    <span>Skąd bierze się „Uptime” urządzenia?</span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4 text-zinc-400 transition-transform group-open:rotate-180"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </summary>
+                  <div className="mt-2 text-zinc-300 leading-relaxed">
+                    Uptime jest raportowany przez urządzenie i resetuje się po
+                    restarcie. To praktyczny wskaźnik stabilności działania.
+                  </div>
+                </details>
+
+                <details className="group rounded-xl border border-zinc-700/60 bg-zinc-900/30 px-4 py-3">
+                  <summary className="flex cursor-pointer items-center justify-between gap-3 text-zinc-200 font-medium select-none [&::-webkit-details-marker]:hidden">
+                    <span>
+                      Dlaczego urządzenie bywa „online”, ale dane są stare?
+                    </span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4 text-zinc-400 transition-transform group-open:rotate-180"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </summary>
+                  <div className="mt-2 text-zinc-300 leading-relaxed">
+                    „Online” dotyczy tego, kiedy urządzenie było ostatnio
+                    widziane, a świeżość odczytów zależy od tego, czy konkretne
+                    czujniki wysłały nowe dane. Czasem pomaga restart lub
+                    poprawa łączności.
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

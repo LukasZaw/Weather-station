@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
+import { Link } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import Header from "../components/Header";
 import LastDataIndicator from "../components/LastDataIndicator";
@@ -141,6 +142,110 @@ export default function HistoricalDataPage() {
             rangeTo={to}
           />
         </div>
+
+        <section className="mt-4 bg-zinc-800 rounded-2xl shadow-lg border border-white/5 p-5">
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-sm font-semibold">O danych historycznych</h2>
+              <p className="text-sm text-zinc-300 leading-relaxed">
+                Na tej podstronie znajdziesz wykresy z pomiarów z wybranego
+                zakresu czasu. Presety (np. 12h, 7d) zmieniają okres, a
+                aplikacja automatycznie dobiera agregację, żeby wykresy były
+                czytelne.
+              </p>
+              <p className="text-sm text-zinc-300 leading-relaxed">
+                Po bieżące warunki wróć na{" "}
+                <Link
+                  to="/"
+                  className="text-emerald-300 hover:text-emerald-200 underline underline-offset-2"
+                >
+                  stronę główną
+                </Link>
+                , a stan urządzenia i świeżość odczytów sprawdzisz w{" "}
+                <Link
+                  to="/uptime"
+                  className="text-emerald-300 hover:text-emerald-200 underline underline-offset-2"
+                >
+                  uptime i statusie czujników
+                </Link>
+                .
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <h2 className="text-sm font-semibold">FAQ</h2>
+
+              <div className="space-y-2 text-sm text-zinc-300">
+                <details className="group rounded-xl border border-zinc-700/60 bg-zinc-900/30 px-4 py-3">
+                  <summary className="flex cursor-pointer items-center justify-between gap-3 text-zinc-200 font-medium select-none [&::-webkit-details-marker]:hidden">
+                    <span>Co oznacza „Agregacja”?</span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4 text-zinc-400 transition-transform group-open:rotate-180"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </summary>
+                  <div className="mt-2 text-zinc-300 leading-relaxed">
+                    To „krok czasowy” (np. 5 minut), w którym dane są łączone w
+                    jeden punkt. Im dłuższy zakres czasu, tym większa agregacja,
+                    żeby wykres nie był przeładowany.
+                  </div>
+                </details>
+
+                <details className="group rounded-xl border border-zinc-700/60 bg-zinc-900/30 px-4 py-3">
+                  <summary className="flex cursor-pointer items-center justify-between gap-3 text-zinc-200 font-medium select-none [&::-webkit-details-marker]:hidden">
+                    <span>Dlaczego na wykresie są przerwy?</span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4 text-zinc-400 transition-transform group-open:rotate-180"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </summary>
+                  <div className="mt-2 text-zinc-300 leading-relaxed">
+                    Przerwy zwykle oznaczają brak odczytów w danym czasie (np.
+                    chwilowy brak łączności lub restart urządzenia).
+                  </div>
+                </details>
+
+                <details className="group rounded-xl border border-zinc-700/60 bg-zinc-900/30 px-4 py-3">
+                  <summary className="flex cursor-pointer items-center justify-between gap-3 text-zinc-200 font-medium select-none [&::-webkit-details-marker]:hidden">
+                    <span>Jak interpretować „Deszcz (0/1)”?</span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4 text-zinc-400 transition-transform group-open:rotate-180"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </summary>
+                  <div className="mt-2 text-zinc-300 leading-relaxed">
+                    To odczyt binarny: 0 oznacza brak opadów, 1 oznacza wykrycie
+                    opadów. Nie jest to suma opadu w milimetrach.
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

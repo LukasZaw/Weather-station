@@ -45,10 +45,22 @@ app.use(["/api", "/data"], (req, res) =>
 
 // Serve SPA from client/dist in production
 if (process.env.NODE_ENV === "production") {
-  app.use(express.static(path.join(__dirname, "client", "dist")));
-  // fallback to index.html for client-side routing
+  const distDir = path.join(__dirname, "client", "dist");
+  const indexPath = path.join(distDir, "index.html");
+
+  // Assets
+  app.use(express.static(distDir, { index: false }));
+
+  // Known SPA routes
+  const spaRoutes = new Set(["/", "/uptime", "/historical"]);
+
   app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname, "client", "dist", "index.html"));
+    const normalizedPath =
+      req.path.length > 1 && req.path.endsWith("/")
+        ? req.path.slice(0, -1)
+        : req.path;
+    const isKnownSpaRoute = spaRoutes.has(normalizedPath);
+    res.status(isKnownSpaRoute ? 200 : 404).sendFile(indexPath);
   });
 } else {
   // local/dev only
