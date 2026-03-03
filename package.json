@@ -23,6 +23,6 @@
     "express-slow-down": "^3.0.1",
     "helmet": "^8.1.0",
     "moment-timezone": "^0.5.48",
-    "pg": "^8.16.3"
+    "pg": "^8.19.0"
   }
 }
