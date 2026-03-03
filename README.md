@@ -138,12 +138,6 @@ Odczyt danych:
 curl "http://localhost:3000/data/bme280?limit=100"
 ```
 
-## Jakość (CI)
-
-- `npm run check` - szybki check składni backendu (`node --check`)
-- `npm test` - uruchamia `check` + lint/build frontendu
-- GitHub Actions workflow: `.github/workflows/ci.yml`
-
 ## Deployment (Heroku)
 
 - `Procfile` uruchamia `node app.js`
