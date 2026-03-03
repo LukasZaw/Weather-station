@@ -1,15 +1,18 @@
 {
   "name": "heroku-nodejs",
   "version": "1.0.0",
-  "description": "Tutorial app for mySQL and Node.js",
+  "description": "Weather station dashboard (Express + React + PostgreSQL)",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "check": "node scripts/check-js-syntax.mjs",
+    "client:lint": "npm --prefix client run lint",
+    "client:build": "npm --prefix client run build",
+    "test": "npm run check && npm run client:lint && npm run client:build",
     "start": "node app.js",
     "heroku-postbuild": "cd client && NPM_CONFIG_PRODUCTION=false npm install && npm run build"
   },
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "engines": {
     "node": "22.x"
   },
